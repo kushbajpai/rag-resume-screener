@@ -34,6 +34,7 @@ $('#list').onclick = async e => { if (e.target.dataset.id) { await api('/resumes
 async function init() {
   const modes = await api('/modes');
   $('#mode').innerHTML = Object.entries(modes).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('#mode').value = 'hybrid';
   const jds = await api('/samples/jds');
   $('#jdPick').innerHTML += Object.keys(jds).map(k => `<option value="${k}">${k.replace(/_/g, ' ')}</option>`).join('');
   $('#jdPick').onchange = e => { if (e.target.value) { $('#jd').value = jds[e.target.value]; jdSkills = null; } };
@@ -46,6 +47,14 @@ function ring(score) {
   <circle cx="38" cy="38" r="${r}" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - score / 100)}"/></svg><b>${Math.round(score)}</b></div>`;
 }
 
+function cites(text, i) {
+  return esc(text).replace(/\[(c\d+)\]/g, (m, c) => `<a class="cite" href="#" onclick="hl('ev-${i}-${c}');return false">${c}</a>`);
+}
+function hl(id) {
+  const el = document.getElementById(id); if (!el) return;
+  el.classList.add('flash'); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); setTimeout(() => el.classList.remove('flash'), 1600);
+}
+
 function render() {
   if (!last) return;
   const blind = $('#blind').checked;
@@ -56,10 +65,11 @@ function render() {
     <div>
       <div class="rank">#${i + 1}${c.gated ? '<span class="cap">capped: missing must-haves</span>' : ''}</div>
       <h3>${blind ? 'Candidate ' + String.fromCharCode(65 + (i % 26)) + (i >= 26 ? i : '') : esc(c.name)}</h3>
-      <div class="bars">${Object.entries(c.breakdown).map(([k, v]) => `<div class="bar"><span>${k.replace('_', ' ')}</span><i><s style="width:${v * 100}%"></s></i><span>${Math.round(v * 100)}%</span></div>`).join('')}</div>
+      <div class="bars">${Object.entries(c.breakdown).map(([k, v]) => `<div class="bar"><span>${k.replaceAll('_', ' ')}</span><i><s style="width:${v * 100}%"></s></i><span>${Math.round(v * 100)}%</span></div>`).join('')}</div>
       <div>${c.matched.map(s => `<span class="chip ok">✓ ${esc(s)}</span>`).join('')}${c.missing.map(s => `<span class="chip miss">${esc(s)}</span>`).join('')}${c.nice_matched.map(s => `<span class="chip nice">+ ${esc(s)}</span>`).join('')}</div>
-      <div class="why">${esc(c.explanation)}</div>
-      ${c.evidence.map(e => `<div class="ev">“${esc(e.text)}”</div>`).join('')}
+      <div class="why">${cites(c.explanation, i)}<span class="src">${esc(c.explanation_source)}</span></div>
+      ${c.guardrail_notes.length ? `<div class="cap">🛡 guardrails blocked the LLM answer: ${esc(c.guardrail_notes[0])}</div>` : ''}
+      ${c.evidence.map(e => `<div class="ev" id="ev-${i}-${e.cite}">${e.cite ? `<b>${e.cite}</b>` : ''}${e.section ? `<em>${esc(e.section)}</em> ` : ''}“${esc(e.text.replace(/^[A-Za-z ]+: /, ''))}”</div>`).join('')}
     </div>
   </article>`).join('') || '<div class="empty">No candidates yet. Load some resumes first.</div>';
 }
@@ -89,3 +99,12 @@ $('#go').onclick = () => { jdSkills = null; run(false); };
 $('#blind').onchange = render;
 $('#mode').onchange = () => last && run(true);
 init();
+
+async function poll() {
+  const h = await api('/health').catch(() => null);
+  const pill = $('#pill');
+  if (h && h.models_ready) { pill.textContent = '● models ready'; pill.className = 'pill ok'; return; }
+  if (h && h.models_error) { pill.textContent = '● models unavailable - TF-IDF only'; pill.className = 'pill bad'; return; }
+  setTimeout(poll, 3000);
+}
+poll();

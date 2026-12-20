@@ -1,29 +1,65 @@
 # TalentLens - RAG Resume Screener
 
-An evidence-first resume screening system, built **stage by stage** to learn (and show) applied-AI architecture:
-retrieval, embeddings, vector DBs, hybrid search, reranking, grounded generation, evaluation and responsible AI.
+> Evidence-first resume screening, built stage by stage to demonstrate **applied-AI engineering & architecture**:
+> retrieval, embeddings, vector DB, chunking, hybrid search, reranking, grounded generation with guardrails,
+> evaluation, and responsible AI. Runs **fully offline** (no API key); optionally plug in OpenAI/Anthropic.
 
-> Work in progress - each stage is a tagged commit. Read the history to see the system evolve.
+<!-- TODO: add demo GIF here: docs/demo.gif -->
 
-| Stage | What | Status |
-|---|---|---|
-| 1 | Keyword baseline (hand-written TF-IDF), skill extraction, API, UI | done |
-| 2 | Dense embeddings + Chroma vector DB | next |
-| 3 | Section-aware chunking | planned |
-| 4 | BM25 + RRF hybrid + cross-encoder rerank | planned |
-| 5 | Grounded explanations with citations & guardrails | planned |
-| 6 | Evaluation (P@k, nDCG, ablations), Docker, CI | planned |
+## Why it's interesting
+- **Measured, not vibes** - every architectural step is justified by an ablation on a labelled set.
+- **Grounded** - explanations cite resume snippets `[c1]`; a guardrail rejects any uncited/unsupported LLM claim and falls back to a template.
+- **Responsible** - PII stripped before indexing, name-swap bias test, blind mode, decision-support framing.
+- **Swappable** - `Retriever` and `LLMClient` protocols; one factory switches implementations.
+
+## Architecture
+```mermaid
+flowchart LR
+  U[Upload PDF/DOCX/TXT] --> P[Parse + PII redact] --> C[Section chunker]
+  C --> B[BM25] & D[Dense MiniLM + Chroma]
+  J[Job description] --> JP[Parse must / nice skills]
+  B & D --> R[RRF fusion] --> X[Cross-encoder rerank]
+  X --> S[Score: must-have + nice + semantic, gated]
+  JP --> S --> E[Grounded explainer] --> G{Guardrails}
+  G -- pass --> UI
+  G -- fail --> T[Template fallback] --> UI
+```
+
+## Ablation (5 JDs x 30 synthetic resumes, graded labels)
+| Retriever | P@5 | nDCG@10 | MRR | ms/query |
+|---|---|---|---|---|
+| 1 · TF-IDF keyword baseline | 0.60 | 0.82 | 1.00 | 554 |
+| 2 · Dense embeddings (whole resume) | 0.68 | 0.86 | 1.00 | 975 |
+| 3 · Dense + section chunks | 0.72 | 0.87 | 1.00 | 1673 |
+| 4a · BM25 + section chunks | 0.60 | 0.78 | 1.00 | 33 |
+| 4b · Hybrid BM25+Dense (RRF) | 0.72 | 0.86 | 1.00 | 737 |
+| 4c · Hybrid + cross-encoder rerank | 0.80 | 0.91 | 1.00 | 2390 |
+
+Half the resumes are written as paraphrased prose ("lets users ask questions over a pile of documents") instead of keywords - keyword search misses them, semantic retrieval finds them. Reproduce: `python -m eval.run`.
+Latency includes per-request re-indexing (demo scale), not a tuned production number.
 
 ## Quickstart
 ```powershell
 pip install -r requirements.txt
-python -m uvicorn app.main:app --port 8000
-# open http://localhost:8000 -> Load sample resumes -> pick a JD -> Screen
-python -m pytest -q
+python -m uvicorn app.main:app --port 8000     # http://localhost:8000
+python -m pytest -q -m "not slow"
+python -m eval.run
 ```
-No API keys needed; everything runs locally. All data is synthetic (`scripts/make_samples.py`).
+First start loads ML models in the background (the UI shows a "warming up" pill). Docker: `docker build -t talentlens . && docker run -p 8000:8000 talentlens`.
+Optional LLM explanations: set `LLM_PROVIDER=openai|anthropic` and the matching API key.
 
-Learning notes per stage: [`docs/learn/`](docs/learn). Design rationale: [`docs/architecture.md`](docs/architecture.md).
+## Learn along - one note per stage (git tags v0.1 ... v1.0)
+| Tag | Stage | Notes |
+|---|---|---|
+| v0.1 | TF-IDF baseline, skills, API, UI | [01](docs/learn/01-baseline-tfidf.md) |
+| v0.2 | Dense embeddings + Chroma | [02](docs/learn/02-embeddings-vector-db.md) |
+| v0.3 | Section-aware chunking | [03](docs/learn/03-chunking.md) |
+| v0.4 | BM25, RRF hybrid, rerank, eval | [04](docs/learn/04-hybrid-and-rerank.md) |
+| v0.5 | Grounded generation + guardrails | [05](docs/learn/05-grounded-generation.md) |
+| v1.0 | PII/bias, Docker, CI, docs | [responsible-ai](docs/responsible-ai.md), [ADR](docs/adr) |
 
-## Responsible AI
-Decision support only - never auto-reject. Scores are decomposed and cite evidence; blind mode hides names.
+## Honest limitations
+Synthetic data only; skill taxonomy is lexical; in-memory store; small eval set is not a fairness audit. See [docs/responsible-ai.md](docs/responsible-ai.md).
+
+## Roadmap
+Persistent Chroma store, OCR for scanned PDFs, LLM-based JD parsing, feedback loop from recruiter overrides, larger eval with adverse-impact analysis.

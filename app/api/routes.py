@@ -3,6 +3,7 @@ from pathlib import Path
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
+from .. import warmup
 from ..pipeline import pipeline
 from ..retrieval.factory import MODES
 
@@ -20,7 +21,7 @@ class ScreenRequest(BaseModel):
 
 @router.get("/health")
 def health():
-    return {"status": "ok", "resumes": len(pipeline.resumes)}
+    return {"status": "ok", "resumes": len(pipeline.resumes), "models_ready": warmup.state["ready"], "models_error": warmup.state["error"]}
 
 
 @router.get("/modes")
@@ -73,6 +74,8 @@ def sample_jds():
 def screen(req: ScreenRequest):
     if req.mode not in MODES:
         raise HTTPException(400, f"unknown mode {req.mode}")
+    if req.mode != "tfidf" and not warmup.state["ready"]:
+        raise HTTPException(503, warmup.state["error"] or "AI models are still warming up (first start takes a while) - try again shortly, or use TF-IDF now.")
     if not req.jd.strip():
         raise HTTPException(400, "job description is empty")
     job, results = pipeline.screen(req.jd, req.mode, req.top_k, req.must, req.nice)
