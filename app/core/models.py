@@ -34,6 +34,7 @@ class Evidence(BaseModel):
     text: str
     section: str = ""
     chunk_id: str = ""
+    cite: str = ""
 
 
 class CandidateResult(BaseModel):
@@ -47,3 +48,5 @@ class CandidateResult(BaseModel):
     evidence: list[Evidence] = []
     explanation: str = ""
     gated: bool = False
+    explanation_source: str = "template"
+    guardrail_notes: list[str] = []

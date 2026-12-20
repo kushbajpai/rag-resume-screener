@@ -4,8 +4,11 @@ import uuid
 
 from .core.models import CandidateResult, Chunk, Evidence, JobSpec, Resume
 from .ingest.parsers import guess_name, parse_bytes
+from .explain.explainer import explain
 from .jd import parse_jd
+from .llm.providers import get_llm
 from .ingest.chunker import chunk_resume
+from .ingest.pii import redact
 from .retrieval.factory import MODES, get_retriever
 from .scoring import coverage, final_score
 from .skills.extractor import extract_skills
@@ -18,6 +21,11 @@ def rollup(hits) -> tuple[dict[str, float], dict[str, list[str]]]:
         per.setdefault(h.resume_id, []).append(h)
     score = {r: hs[0].score + 0.3 * sum(x.score for x in hs[:3]) / len(hs[:3]) for r, hs in per.items()}
     return score, {r: [h.chunk_id for h in hs] for r, hs in per.items()}
+
+
+def useful(chunk_ids: list[str], by_id: dict) -> list[str]:
+    """Evidence worth showing: skip boilerplate sections and fragments too short to prove anything."""
+    return [c for c in chunk_ids if by_id[c].section not in ("Summary", "Education", "Header") and len(by_id[c].text) >= 60]
 
 
 class Pipeline:
@@ -39,7 +47,7 @@ class Pipeline:
             self.resumes.pop(rid, None)
 
     def chunks(self, strategy: str = "whole") -> list[Chunk]:
-        return [c for r in self.resumes.values() for c in chunk_resume(r.id, r.text, strategy)]
+        return [c for r in self.resumes.values() for c in chunk_resume(r.id, redact(r.text, r.name), strategy)]
 
     # ---- screen ----
     def screen(self, jd_text: str, mode: str = "tfidf", top_k: int = 20,
@@ -72,10 +80,21 @@ class Pipeline:
                 breakdown={"must_have": round(mc, 2), "nice_to_have": round(nc, 2), "semantic": round(sem, 2)},
                 matched=matched, missing=missing, nice_matched=[s for s in job.nice if s in have],
                 evidence=(self._evidence(r, matched + [s for s in job.nice if s in have]) if MODES[mode]["chunking"] == "whole"
-                          else [Evidence(text=by_id[c].text, section=by_id[c].section, chunk_id=c) for c in top_chunks.get(rid, [])[:3]]),
+                          else [Evidence(text=by_id[c].text, section=by_id[c].section, chunk_id=c) for c in useful(top_chunks.get(rid, []), by_id)[:3]]),
                 explanation=self._explain(job, matched, missing, sem, mode, gated)))
         results.sort(key=lambda c: -c.score)
-        return job, results[:top_k]
+        results = results[:top_k]
+        llm = get_llm()
+        embed = None
+        if llm.name != "none":
+            from .embeddings import embedder
+            embed = embedder.embed
+        for i, c in enumerate(results):
+            for n, e in enumerate(c.evidence, start=1):
+                e.cite = f"c{n}"
+            if i < 5:  # LLM only for the shortlist (cost/latency); the rest keep the template
+                explain(job, c, llm, embed)
+        return job, results
 
     @staticmethod
     def _evidence(r: Resume, skills: list[str], n: int = 3) -> list[Evidence]:
