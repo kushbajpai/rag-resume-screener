@@ -6,7 +6,7 @@
 
 ![TalentLens demo: load sample resumes, pick a job description, and get a ranked shortlist where every score cites resume evidence](docs/demo.gif)
 
-Try it without installing: a single-file browser demo (keyword retrievers only) is built by `python scripts/build_demo.py` into `demo/index.html` - open it locally or host it on GitHub Pages.
+**Live demo:** [Hugging Face Space](https://huggingface.co/spaces/kushbajpai/talentlens-resume-screener) (app: https://kushbajpai-talentlens-resume-screener.static.hf.space) | [Claude artifact](https://claude.ai/artifact/A9qatjDCoSYqeUMAnBizSw). Both are single-file browser demos (keyword retrievers only, nothing uploaded), built by `python scripts/build_demo.py` into `demo/index.html`. The full pipeline (embeddings, reranking, LLM guardrails) runs locally - see Quickstart.
 
 ## Why it's interesting
 - **Measured, not vibes** - every architectural step is justified by an ablation on a labelled set.
