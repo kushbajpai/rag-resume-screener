@@ -25,7 +25,7 @@ def health():
 
 @router.get("/modes")
 def modes():
-    return MODES
+    return {k: v["label"] for k, v in MODES.items()}
 
 
 @router.get("/resumes")

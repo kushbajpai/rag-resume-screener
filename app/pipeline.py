@@ -5,9 +5,19 @@ import uuid
 from .core.models import CandidateResult, Chunk, Evidence, JobSpec, Resume
 from .ingest.parsers import guess_name, parse_bytes
 from .jd import parse_jd
-from .retrieval.factory import get_retriever
+from .ingest.chunker import chunk_resume
+from .retrieval.factory import MODES, get_retriever
 from .scoring import coverage, final_score
 from .skills.extractor import extract_skills
+
+
+def rollup(hits) -> tuple[dict[str, float], dict[str, list[str]]]:
+    """Chunk scores -> resume score: best chunk + 0.3 * mean of the top-3 (rewards breadth, not one lucky line)."""
+    per: dict[str, list] = {}
+    for h in sorted(hits, key=lambda h: -h.score):
+        per.setdefault(h.resume_id, []).append(h)
+    score = {r: hs[0].score + 0.3 * sum(x.score for x in hs[:3]) / len(hs[:3]) for r, hs in per.items()}
+    return score, {r: [h.chunk_id for h in hs] for r, hs in per.items()}
 
 
 class Pipeline:
@@ -28,9 +38,8 @@ class Pipeline:
         else:
             self.resumes.pop(rid, None)
 
-    def chunks(self) -> list[Chunk]:
-        # Stage 1: one chunk per resume. Stage 3 replaces this with section-aware chunking.
-        return [Chunk(id=f"{r.id}:0", resume_id=r.id, text=r.text) for r in self.resumes.values()]
+    def chunks(self, strategy: str = "whole") -> list[Chunk]:
+        return [c for r in self.resumes.values() for c in chunk_resume(r.id, r.text, strategy)]
 
     # ---- screen ----
     def screen(self, jd_text: str, mode: str = "tfidf", top_k: int = 20,
@@ -43,17 +52,17 @@ class Pipeline:
         if not self.resumes:
             return job, []
         retriever = get_retriever(mode)
-        retriever.index(self.chunks())
-        hits = retriever.search(jd_text, k=len(self.resumes) * 5)
-        best: dict[str, float] = {}
-        for h in hits:
-            best[h.resume_id] = max(best.get(h.resume_id, 0.0), h.score)
-        top = max(best.values(), default=0.0) or 1.0
+        chunks = self.chunks(MODES[mode]["chunking"])
+        by_id = {c.id: c for c in chunks}
+        retriever.index(chunks)
+        hits = retriever.search(jd_text, k=len(chunks))
+        best, top_chunks = rollup(hits)
+        lo, hi = min(best.values(), default=0.0), max(best.values(), default=0.0)
 
         results = []
         for rid, r in self.resumes.items():
             have = set(r.skills)
-            sem = best.get(rid, 0.0) / top
+            sem = (best.get(rid, lo) - lo) / (hi - lo) if hi > lo else 1.0
             mc, nc = coverage(job.must, have), coverage(job.nice, have)
             score, gated = final_score(mc, nc, sem, has_nice=bool(job.nice))
             matched = [s for s in job.must if s in have]
@@ -62,7 +71,8 @@ class Pipeline:
                 resume_id=rid, name=r.name, score=score, gated=gated,
                 breakdown={"must_have": round(mc, 2), "nice_to_have": round(nc, 2), "semantic": round(sem, 2)},
                 matched=matched, missing=missing, nice_matched=[s for s in job.nice if s in have],
-                evidence=self._evidence(r, matched + [s for s in job.nice if s in have]),
+                evidence=(self._evidence(r, matched + [s for s in job.nice if s in have]) if MODES[mode]["chunking"] == "whole"
+                          else [Evidence(text=by_id[c].text, section=by_id[c].section, chunk_id=c) for c in top_chunks.get(rid, [])[:3]]),
                 explanation=self._explain(job, matched, missing, sem, mode, gated)))
         results.sort(key=lambda c: -c.score)
         return job, results[:top_k]
