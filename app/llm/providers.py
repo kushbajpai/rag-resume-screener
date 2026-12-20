@@ -43,6 +43,22 @@ class AnthropicClient:
         return "".join(b.text for b in r.content if b.type == "text")
 
 
+class OllamaClient:
+    """Local LLM via Ollama's OpenAI-compatible endpoint (no key, data never leaves the machine)."""
+    name = "ollama"
+
+    def __init__(self) -> None:
+        from openai import OpenAI
+        self.c = OpenAI(base_url=os.getenv("OLLAMA_URL", "http://localhost:11434/v1"), api_key="ollama",
+                        timeout=float(os.getenv("OLLAMA_TIMEOUT", "60")))
+        self.model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
+
+    def complete(self, system: str, user: str) -> str:
+        r = self.c.chat.completions.create(model=self.model, temperature=0, max_tokens=300,
+                                           messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
+        return r.choices[0].message.content or ""
+
+
 def get_llm(provider: str | None = None) -> LLMClient:
     provider = (provider or os.getenv("LLM_PROVIDER", "none")).lower()
     try:
@@ -50,6 +66,8 @@ def get_llm(provider: str | None = None) -> LLMClient:
             return OpenAIClient()
         if provider == "anthropic":
             return AnthropicClient()
+        if provider == "ollama":
+            return OllamaClient()
     except Exception:  # missing SDK / key -> degrade gracefully
         pass
     return NullClient()

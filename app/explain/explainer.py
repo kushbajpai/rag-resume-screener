@@ -6,7 +6,7 @@ from .guardrails import validate
 SYSTEM = """You assist a recruiter. Write at most 3 short sentences on how well the candidate fits the role.
 Use ONLY the numbered evidence snippets. End EVERY sentence with the citation tag of its supporting snippet, e.g. [c1].
 Never infer skills, seniority, age, gender or background that is not written in a snippet.
-If the evidence is insufficient, say which required skills have no evidence, still citing the closest snippet."""
+Describe only what the snippets show. Do NOT mention missing or absent skills (that is reported separately). No preamble, no lists - just the sentences."""
 
 
 def build_prompt(job: JobSpec, c: CandidateResult) -> str:
@@ -27,7 +27,8 @@ def explain(job: JobSpec, c: CandidateResult, llm: LLMClient, embed=None) -> Can
         return c
     ok, problems = validate(text, c.evidence, embed)
     if ok:
-        c.explanation, c.explanation_source = text, f"llm:{llm.name}"
+        gap = f" Not evidenced in the resume: {', '.join(c.missing)}." if c.missing else ""  # deterministic, not LLM-written
+        c.explanation, c.explanation_source = text + gap, f"llm:{llm.name}"
     else:
         c.explanation_source = "template (llm answer rejected by guardrails)"
         c.guardrail_notes = problems

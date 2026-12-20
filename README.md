@@ -46,7 +46,7 @@ python -m pytest -q -m "not slow"
 python -m eval.run
 ```
 First start loads ML models in the background (the UI shows a "warming up" pill). Docker: `docker build -t talentlens . && docker run -p 8000:8000 talentlens`.
-Optional LLM explanations: set `LLM_PROVIDER=openai|anthropic` and the matching API key.
+Optional LLM explanations: `LLM_PROVIDER=ollama` (local, private: install Ollama, `ollama pull qwen2.5:7b`) or `openai|anthropic` with an API key. Guardrails reject uncited answers and fall back to the template.
 
 ## Learn along - one note per stage (git tags v0.1 ... v1.0)
 | Tag | Stage | Notes |

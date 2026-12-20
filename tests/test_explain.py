@@ -37,7 +37,7 @@ def test_fallback_to_template_on_hallucination():
 
 def test_llm_answer_used_when_grounded():
     c = explain(JobSpec(text="", must=["rag"]), cand(), Fake("Built a RAG pipeline [c1]."))
-    assert c.explanation.endswith("[c1].") and c.explanation_source == "llm:fake"
+    assert "[c1]." in c.explanation and "Not evidenced in the resume: aws" in c.explanation and c.explanation_source == "llm:fake"
 
 
 def test_llm_error_falls_back():
@@ -45,3 +45,14 @@ def test_llm_error_falls_back():
         def complete(self, s, u): raise TimeoutError
     c = explain(JobSpec(text="", must=[]), cand(), Boom(""))
     assert c.explanation == "template text"
+
+
+def test_ollama_provider_selected(monkeypatch):
+    from app.llm.providers import get_llm
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    assert get_llm().name == "ollama"
+
+
+def test_unknown_provider_degrades_to_null():
+    from app.llm.providers import get_llm
+    assert get_llm("bogus").name == "none"
