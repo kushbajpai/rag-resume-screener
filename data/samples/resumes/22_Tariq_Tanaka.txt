@@ -1,0 +1,17 @@
+Tariq Tanaka
+tariq@example.com | Remote
+
+SUMMARY
+Frontend Engineer with 8 years of experience.
+
+SKILLS
+jest, tailwind, typescript, next.js, git, html, css
+
+EXPERIENCE
+Frontend Engineer, Acme Corp (synthetic)
+- Improved accessibility to WCAG AA and tested with Jest
+- Wrote responsive HTML and CSS for the checkout flow
+- Built a React and TypeScript design system with Tailwind used by 12 teams
+
+EDUCATION
+B.Tech, Computer Science

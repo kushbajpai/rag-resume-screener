@@ -1,0 +1,17 @@
+Noah Larsen
+noah@example.com | Remote
+
+SUMMARY
+Machine Learning Engineer with 9 years of experience.
+
+SKILLS
+docker, mlops, aws, embeddings, rag, nlp, llm
+
+EXPERIENCE
+Machine Learning Engineer, Acme Corp (synthetic)
+- Built a RAG pipeline with embeddings and a vector database serving 2M documents
+- Deployed machine learning models with Docker on AWS using MLOps best practices
+- Developed NLP classifiers in Python reaching 0.91 F1
+
+EDUCATION
+B.Tech, Computer Science

@@ -1,0 +1,11 @@
+Backend Engineer - Platform
+
+Requirements:
+- Python with FastAPI, designing REST API services
+- PostgreSQL and Redis
+- Docker and microservices architecture
+- CI/CD pipelines
+
+Nice to have:
+- AWS experience
+- Git workflows

@@ -1,0 +1,17 @@
+Kenji Larsen
+kenji@example.com | Remote
+
+SUMMARY
+Data Engineer with 4 years of experience.
+
+SKILLS
+python, spark, snowflake, etl, kafka, aws, dbt
+
+EXPERIENCE
+Data Engineer, Acme Corp (synthetic)
+- Modeled a Snowflake data warehouse with dbt
+- Containerized jobs with Docker and deployed to AWS
+- Streamed events through Kafka into the data warehouse
+
+EDUCATION
+B.Tech, Computer Science

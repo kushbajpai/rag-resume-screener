@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalentLens · RAG Resume Screener</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">◎</span><div><h1>TalentLens</h1><p>Evidence-first resume screening</p></div></div>
+  <div class="top-right">
+    <label class="toggle"><input type="checkbox" id="blind"><span></span> Blind mode</label>
+  </div>
+</header>
+<div class="banner">🧭 Decision support, not a decision-maker. Every score shows its evidence — a human makes the call.</div>
+
+<main class="layout">
+  <section class="panel left">
+    <h2>1 · Candidates <span class="count" id="count">0</span></h2>
+    <div class="drop" id="drop">
+      <div class="drop-ico">⇪</div>
+      <b>Drop resumes here</b><small>PDF · DOCX · TXT</small>
+      <input type="file" id="file" multiple accept=".pdf,.docx,.txt" hidden>
+    </div>
+    <div class="row">
+      <button class="ghost" id="sample">✨ Load 30 sample resumes</button>
+      <button class="ghost danger" id="clear">Clear</button>
+    </div>
+    <ul id="list" class="people"></ul>
+  </section>
+
+  <section class="panel mid">
+    <h2>2 · Job description</h2>
+    <div class="row">
+      <select id="jdPick"><option value="">Load a sample JD…</option></select>
+      <select id="mode"></select>
+    </div>
+    <textarea id="jd" placeholder="Paste a job description. Put must-haves under 'Requirements:' and extras under 'Nice to have:'"></textarea>
+    <button class="primary" id="go">Screen candidates →</button>
+    <div id="skillsBox" class="skills-box" hidden>
+      <small>Detected skills — click to toggle must-have ↔ nice-to-have</small>
+      <div id="jdChips"></div>
+    </div>
+  </section>
+
+  <section class="panel right">
+    <h2>3 · Ranked shortlist <span class="meta" id="meta"></span></h2>
+    <div id="results"><div class="empty">Results appear here.<br><small>Load samples, pick a JD, press Screen.</small></div></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

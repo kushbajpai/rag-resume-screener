@@ -1,0 +1,14 @@
+Amara Tanaka
+amara@example.com | Remote
+
+SUMMARY
+Data Engineer with 2 years of experience.
+
+EXPERIENCE
+Data Engineer, Acme Corp (synthetic)
+- Moved terabytes of daily logs through scheduled transformation jobs into analytics storage
+- Designed the central analytical store and the modelling layer that analysts query
+- Wired up real-time event streams so dashboards update within seconds
+
+EDUCATION
+B.Tech, Computer Science

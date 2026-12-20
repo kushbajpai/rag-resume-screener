@@ -1,0 +1,11 @@
+DevOps / SRE Engineer
+
+Requirements:
+- Kubernetes and Docker in production
+- Terraform and AWS
+- CI/CD pipelines
+- Linux and monitoring with Prometheus or Grafana
+
+A plus:
+- Ansible
+- Python scripting

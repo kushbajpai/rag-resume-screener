@@ -1,0 +1,14 @@
+Isla Garcia
+isla@example.com | Remote
+
+SUMMARY
+Frontend Engineer with 8 years of experience.
+
+EXPERIENCE
+Frontend Engineer, Acme Corp (synthetic)
+- Rebuilt the public website with server-side rendering and made pages load twice as fast
+- Created a shared library of interface components that a dozen product teams reuse
+- Made the web app usable with screen readers and keyboard-only navigation, backed by automated tests
+
+EDUCATION
+B.Tech, Computer Science

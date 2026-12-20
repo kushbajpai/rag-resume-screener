@@ -1,0 +1,17 @@
+Aarav Patel
+aarav@example.com | Remote
+
+SUMMARY
+Machine Learning Engineer with 2 years of experience.
+
+SKILLS
+pytorch, aws, vector database, rag, python, llm, git
+
+EXPERIENCE
+Machine Learning Engineer, Acme Corp (synthetic)
+- Fine-tuned LLM models with PyTorch, cutting inference cost by 35%
+- Developed NLP classifiers in Python reaching 0.91 F1
+- Built a RAG pipeline with embeddings and a vector database serving 2M documents
+
+EDUCATION
+B.Tech, Computer Science

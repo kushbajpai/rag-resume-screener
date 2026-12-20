@@ -1,0 +1,14 @@
+Lucas Sharma
+lucas@example.com | Remote
+
+SUMMARY
+Data Analyst with 4 years of experience.
+
+EXPERIENCE
+Data Analyst, Acme Corp (synthetic)
+- Designed controlled experiments on the checkout flow and judged significance of the lift
+- Replaced a manual spreadsheet routine with a scheduled job, freeing a day each week
+- Dug into customer churn by querying relational tables and scripting the analysis
+
+EDUCATION
+B.Tech, Computer Science

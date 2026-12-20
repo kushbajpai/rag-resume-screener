@@ -1,0 +1,17 @@
+Sana Okafor
+sana@example.com | Remote
+
+SUMMARY
+DevOps Engineer with 9 years of experience.
+
+SKILLS
+terraform, grafana, docker, kubernetes, monitoring, linux, ci/cd
+
+EXPERIENCE
+DevOps Engineer, Acme Corp (synthetic)
+- Ran Kubernetes clusters on AWS provisioned with Terraform
+- Automated Linux server configuration with Ansible
+- Set up Prometheus and Grafana monitoring and alerting
+
+EDUCATION
+B.Tech, Computer Science

@@ -1,0 +1,14 @@
+Hugo Chen
+hugo@example.com | Remote
+
+SUMMARY
+DevOps Engineer with 9 years of experience.
+
+EXPERIENCE
+DevOps Engineer, Acme Corp (synthetic)
+- Operated container orchestration clusters in the cloud, all defined as code
+- Scripted server setup so machines are reproducible without manual steps
+- Put dashboards and paging alerts in place so on-call engineers see problems early
+
+EDUCATION
+B.Tech, Computer Science

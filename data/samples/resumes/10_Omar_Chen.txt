@@ -1,0 +1,17 @@
+Omar Chen
+omar@example.com | Remote
+
+SUMMARY
+Data Engineer with 8 years of experience.
+
+SKILLS
+aws, kafka, spark, snowflake, data warehouse, dbt, docker
+
+EXPERIENCE
+Data Engineer, Acme Corp (synthetic)
+- Modeled a Snowflake data warehouse with dbt
+- Containerized jobs with Docker and deployed to AWS
+- Streamed events through Kafka into the data warehouse
+
+EDUCATION
+B.Tech, Computer Science

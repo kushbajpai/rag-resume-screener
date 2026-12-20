@@ -1,0 +1,17 @@
+Leila Garcia
+leila@example.com | Remote
+
+SUMMARY
+DevOps Engineer with 4 years of experience.
+
+SKILLS
+ci/cd, python, aws, linux, terraform, monitoring, ansible
+
+EXPERIENCE
+DevOps Engineer, Acme Corp (synthetic)
+- Ran Kubernetes clusters on AWS provisioned with Terraform
+- Built CI/CD pipelines with GitHub Actions and Docker
+- Automated Linux server configuration with Ansible
+
+EDUCATION
+B.Tech, Computer Science

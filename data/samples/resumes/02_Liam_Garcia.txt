@@ -1,0 +1,17 @@
+Liam Garcia
+liam@example.com | Remote
+
+SUMMARY
+Machine Learning Engineer with 4 years of experience.
+
+SKILLS
+python, nlp, vector database, aws, machine learning, docker, mlops
+
+EXPERIENCE
+Machine Learning Engineer, Acme Corp (synthetic)
+- Built a RAG pipeline with embeddings and a vector database serving 2M documents
+- Deployed machine learning models with Docker on AWS using MLOps best practices
+- Fine-tuned LLM models with PyTorch, cutting inference cost by 35%
+
+EDUCATION
+B.Tech, Computer Science

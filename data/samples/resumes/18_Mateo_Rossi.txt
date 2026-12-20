@@ -1,0 +1,14 @@
+Mateo Rossi
+mateo@example.com | Remote
+
+SUMMARY
+Backend Engineer with 5 years of experience.
+
+EXPERIENCE
+Backend Engineer, Acme Corp (synthetic)
+- Built HTTP services that mobile and web clients call, backed by a relational database, handling thousands of requests a second
+- Added an in-memory cache layer which brought response times down by 40%
+- Broke a large legacy application into small independently deployable services
+
+EDUCATION
+B.Tech, Computer Science

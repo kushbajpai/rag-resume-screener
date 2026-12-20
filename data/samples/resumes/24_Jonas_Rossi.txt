@@ -1,0 +1,17 @@
+Jonas Rossi
+jonas@example.com | Remote
+
+SUMMARY
+Frontend Engineer with 5 years of experience.
+
+SKILLS
+javascript, next.js, typescript, css, tailwind, accessibility, html
+
+EXPERIENCE
+Frontend Engineer, Acme Corp (synthetic)
+- Migrated the marketing site to Next.js, doubling Lighthouse scores
+- Built a React and TypeScript design system with Tailwind used by 12 teams
+- Wrote responsive HTML and CSS for the checkout flow
+
+EDUCATION
+B.Tech, Computer Science

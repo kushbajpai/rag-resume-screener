@@ -1,0 +1,17 @@
+Diego Garcia
+diego@example.com | Remote
+
+SUMMARY
+Data Engineer with 4 years of experience.
+
+SKILLS
+spark, sql, etl, python, data warehouse, snowflake, kafka
+
+EXPERIENCE
+Data Engineer, Acme Corp (synthetic)
+- Built ETL pipelines in Spark and Airflow processing 5TB daily
+- Containerized jobs with Docker and deployed to AWS
+- Modeled a Snowflake data warehouse with dbt
+
+EDUCATION
+B.Tech, Computer Science

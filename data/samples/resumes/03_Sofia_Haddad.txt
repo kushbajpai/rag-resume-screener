@@ -1,0 +1,14 @@
+Sofia Haddad
+sofia@example.com | Remote
+
+SUMMARY
+Machine Learning Engineer with 3 years of experience.
+
+EXPERIENCE
+Machine Learning Engineer, Acme Corp (synthetic)
+- Designed a system that lets users ask questions over a huge pile of company documents, finding relevant passages before a language model writes the answer
+- Packaged trained models into containers and shipped them to the cloud with automated retraining
+- Adapted pretrained neural language models to our domain and trimmed serving cost by a third
+
+EDUCATION
+B.Tech, Computer Science

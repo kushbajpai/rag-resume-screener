@@ -1,0 +1,14 @@
+Mei Tanaka
+mei@example.com | Remote
+
+SUMMARY
+Frontend Engineer with 9 years of experience.
+
+EXPERIENCE
+Frontend Engineer, Acme Corp (synthetic)
+- Created a shared library of interface components that a dozen product teams reuse
+- Rebuilt the public website with server-side rendering and made pages load twice as fast
+- Crafted the layouts and styling for the purchase flow across phones and desktops
+
+EDUCATION
+B.Tech, Computer Science

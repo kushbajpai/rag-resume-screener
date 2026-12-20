@@ -1,0 +1,17 @@
+Nia Larsen
+nia@example.com | Remote
+
+SUMMARY
+Backend Engineer with 6 years of experience.
+
+SKILLS
+postgresql, aws, ci/cd, rest api, docker, python, redis
+
+EXPERIENCE
+Backend Engineer, Acme Corp (synthetic)
+- Split a monolith into microservices with Docker and CI/CD
+- Designed REST API services with FastAPI and PostgreSQL handling 3k requests per second
+- Deployed services on AWS with GitHub Actions
+
+EDUCATION
+B.Tech, Computer Science

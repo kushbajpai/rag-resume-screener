@@ -1,0 +1,17 @@
+Zara Haddad
+zara@example.com | Remote
+
+SUMMARY
+Data Analyst with 3 years of experience.
+
+SKILLS
+a/b testing, power bi, sql, data visualization, tableau, python, pandas
+
+EXPERIENCE
+Data Analyst, Acme Corp (synthetic)
+- Ran A/B testing and statistics to measure checkout experiments
+- Wrote complex SQL queries and Python pandas scripts to analyze churn
+- Automated weekly Excel reporting saving 10 hours per week
+
+EDUCATION
+B.Tech, Computer Science

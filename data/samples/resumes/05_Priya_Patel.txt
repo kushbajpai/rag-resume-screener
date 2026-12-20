@@ -1,0 +1,17 @@
+Priya Patel
+priya@example.com | Remote
+
+SUMMARY
+Data Analyst with 9 years of experience.
+
+SKILLS
+python, excel, pandas, tableau, data visualization, power bi, a/b testing
+
+EXPERIENCE
+Data Analyst, Acme Corp (synthetic)
+- Ran A/B testing and statistics to measure checkout experiments
+- Built Tableau and Power BI dashboards for the sales leadership team
+- Automated weekly Excel reporting saving 10 hours per week
+
+EDUCATION
+B.Tech, Computer Science

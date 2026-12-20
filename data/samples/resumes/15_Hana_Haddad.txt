@@ -1,0 +1,17 @@
+Hana Haddad
+hana@example.com | Remote
+
+SUMMARY
+Backend Engineer with 7 years of experience.
+
+SKILLS
+fastapi, postgresql, microservices, aws, docker, rest api, redis
+
+EXPERIENCE
+Backend Engineer, Acme Corp (synthetic)
+- Designed REST API services with FastAPI and PostgreSQL handling 3k requests per second
+- Split a monolith into microservices with Docker and CI/CD
+- Deployed services on AWS with GitHub Actions
+
+EDUCATION
+B.Tech, Computer Science

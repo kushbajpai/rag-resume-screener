@@ -1,0 +1,11 @@
+Machine Learning Engineer - GenAI Platform
+
+Requirements:
+- Strong Python and PyTorch experience
+- Hands-on with LLM applications, RAG and embeddings
+- Experience with NLP and machine learning in production
+- Docker and AWS deployment
+
+Nice to have:
+- Vector database experience
+- MLOps practices

@@ -1,0 +1,17 @@
+Ravi Silva
+ravi@example.com | Remote
+
+SUMMARY
+Frontend Engineer with 9 years of experience.
+
+SKILLS
+accessibility, tailwind, git, javascript, typescript, jest, next.js
+
+EXPERIENCE
+Frontend Engineer, Acme Corp (synthetic)
+- Migrated the marketing site to Next.js, doubling Lighthouse scores
+- Built a React and TypeScript design system with Tailwind used by 12 teams
+- Improved accessibility to WCAG AA and tested with Jest
+
+EDUCATION
+B.Tech, Computer Science

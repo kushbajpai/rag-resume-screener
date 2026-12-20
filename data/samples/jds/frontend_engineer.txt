@@ -1,0 +1,10 @@
+Frontend Engineer - Web App
+
+Requirements:
+- React and TypeScript
+- HTML and CSS, Tailwind
+- Accessibility best practices
+- Jest testing
+
+Bonus:
+- Next.js

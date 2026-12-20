@@ -1,0 +1,17 @@
+Ananya Larsen
+ananya@example.com | Remote
+
+SUMMARY
+Data Analyst with 9 years of experience.
+
+SKILLS
+python, pandas, excel, statistics, data visualization, power bi, a/b testing
+
+EXPERIENCE
+Data Analyst, Acme Corp (synthetic)
+- Built Tableau and Power BI dashboards for the sales leadership team
+- Wrote complex SQL queries and Python pandas scripts to analyze churn
+- Automated weekly Excel reporting saving 10 hours per week
+
+EDUCATION
+B.Tech, Computer Science

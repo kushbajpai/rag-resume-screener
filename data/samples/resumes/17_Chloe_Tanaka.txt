@@ -1,0 +1,17 @@
+Chloe Tanaka
+chloe@example.com | Remote
+
+SUMMARY
+Backend Engineer with 6 years of experience.
+
+SKILLS
+git, python, postgresql, redis, rest api, fastapi, aws
+
+EXPERIENCE
+Backend Engineer, Acme Corp (synthetic)
+- Introduced Redis caching, cutting p95 latency by 40%
+- Split a monolith into microservices with Docker and CI/CD
+- Designed REST API services with FastAPI and PostgreSQL handling 3k requests per second
+
+EDUCATION
+B.Tech, Computer Science

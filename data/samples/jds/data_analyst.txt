@@ -1,0 +1,10 @@
+Data Analyst - Growth
+
+Requirements:
+- Advanced SQL and Excel
+- Tableau or Power BI dashboards
+- Statistics and A/B testing
+- Python and pandas for analysis
+
+Preferred:
+- Data visualization storytelling

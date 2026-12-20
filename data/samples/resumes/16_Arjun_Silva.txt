@@ -1,0 +1,14 @@
+Arjun Silva
+arjun@example.com | Remote
+
+SUMMARY
+Backend Engineer with 7 years of experience.
+
+EXPERIENCE
+Backend Engineer, Acme Corp (synthetic)
+- Built HTTP services that mobile and web clients call, backed by a relational database, handling thousands of requests a second
+- Automated build, test and release so every merge reaches production safely
+- Broke a large legacy application into small independently deployable services
+
+EDUCATION
+B.Tech, Computer Science

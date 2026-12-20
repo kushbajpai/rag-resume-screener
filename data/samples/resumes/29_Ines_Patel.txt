@@ -1,0 +1,17 @@
+Ines Patel
+ines@example.com | Remote
+
+SUMMARY
+DevOps Engineer with 6 years of experience.
+
+SKILLS
+grafana, python, ansible, monitoring, ci/cd, docker, prometheus
+
+EXPERIENCE
+DevOps Engineer, Acme Corp (synthetic)
+- Built CI/CD pipelines with GitHub Actions and Docker
+- Set up Prometheus and Grafana monitoring and alerting
+- Automated Linux server configuration with Ansible
+
+EDUCATION
+B.Tech, Computer Science

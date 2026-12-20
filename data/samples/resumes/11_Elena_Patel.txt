@@ -1,0 +1,14 @@
+Elena Patel
+elena@example.com | Remote
+
+SUMMARY
+Data Engineer with 9 years of experience.
+
+EXPERIENCE
+Data Engineer, Acme Corp (synthetic)
+- Packaged batch jobs so they run identically on a laptop and in the cloud
+- Moved terabytes of daily logs through scheduled transformation jobs into analytics storage
+- Wired up real-time event streams so dashboards update within seconds
+
+EDUCATION
+B.Tech, Computer Science

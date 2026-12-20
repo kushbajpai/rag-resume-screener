@@ -1,0 +1,286 @@
+{
+ "meta": {
+  "00_Aarav_Patel.txt": {
+   "role": "ml_engineer",
+   "style": "literal"
+  },
+  "01_Maya_Chen.txt": {
+   "role": "ml_engineer",
+   "style": "narrative"
+  },
+  "02_Liam_Garcia.txt": {
+   "role": "ml_engineer",
+   "style": "literal"
+  },
+  "03_Sofia_Haddad.txt": {
+   "role": "ml_engineer",
+   "style": "narrative"
+  },
+  "04_Noah_Larsen.txt": {
+   "role": "ml_engineer",
+   "style": "literal"
+  },
+  "05_Priya_Patel.txt": {
+   "role": "data_analyst",
+   "style": "literal"
+  },
+  "06_Ethan_Novak.txt": {
+   "role": "data_analyst",
+   "style": "narrative"
+  },
+  "07_Zara_Haddad.txt": {
+   "role": "data_analyst",
+   "style": "literal"
+  },
+  "08_Lucas_Sharma.txt": {
+   "role": "data_analyst",
+   "style": "narrative"
+  },
+  "09_Ananya_Larsen.txt": {
+   "role": "data_analyst",
+   "style": "literal"
+  },
+  "10_Omar_Chen.txt": {
+   "role": "data_engineer",
+   "style": "literal"
+  },
+  "11_Elena_Patel.txt": {
+   "role": "data_engineer",
+   "style": "narrative"
+  },
+  "12_Kenji_Larsen.txt": {
+   "role": "data_engineer",
+   "style": "literal"
+  },
+  "13_Amara_Tanaka.txt": {
+   "role": "data_engineer",
+   "style": "narrative"
+  },
+  "14_Diego_Garcia.txt": {
+   "role": "data_engineer",
+   "style": "literal"
+  },
+  "15_Hana_Haddad.txt": {
+   "role": "backend_engineer",
+   "style": "literal"
+  },
+  "16_Arjun_Silva.txt": {
+   "role": "backend_engineer",
+   "style": "narrative"
+  },
+  "17_Chloe_Tanaka.txt": {
+   "role": "backend_engineer",
+   "style": "literal"
+  },
+  "18_Mateo_Rossi.txt": {
+   "role": "backend_engineer",
+   "style": "narrative"
+  },
+  "19_Nia_Larsen.txt": {
+   "role": "backend_engineer",
+   "style": "literal"
+  },
+  "20_Ravi_Silva.txt": {
+   "role": "frontend_engineer",
+   "style": "literal"
+  },
+  "21_Isla_Garcia.txt": {
+   "role": "frontend_engineer",
+   "style": "narrative"
+  },
+  "22_Tariq_Tanaka.txt": {
+   "role": "frontend_engineer",
+   "style": "literal"
+  },
+  "23_Mei_Tanaka.txt": {
+   "role": "frontend_engineer",
+   "style": "narrative"
+  },
+  "24_Jonas_Rossi.txt": {
+   "role": "frontend_engineer",
+   "style": "literal"
+  },
+  "25_Leila_Garcia.txt": {
+   "role": "devops_engineer",
+   "style": "literal"
+  },
+  "26_Felix_Sharma.txt": {
+   "role": "devops_engineer",
+   "style": "narrative"
+  },
+  "27_Sana_Okafor.txt": {
+   "role": "devops_engineer",
+   "style": "literal"
+  },
+  "28_Hugo_Chen.txt": {
+   "role": "devops_engineer",
+   "style": "narrative"
+  },
+  "29_Ines_Patel.txt": {
+   "role": "devops_engineer",
+   "style": "literal"
+  }
+ },
+ "labels": {
+  "ml_engineer": {
+   "00_Aarav_Patel.txt": 2,
+   "01_Maya_Chen.txt": 2,
+   "02_Liam_Garcia.txt": 2,
+   "03_Sofia_Haddad.txt": 2,
+   "04_Noah_Larsen.txt": 2,
+   "05_Priya_Patel.txt": 0,
+   "06_Ethan_Novak.txt": 0,
+   "07_Zara_Haddad.txt": 0,
+   "08_Lucas_Sharma.txt": 0,
+   "09_Ananya_Larsen.txt": 0,
+   "10_Omar_Chen.txt": 1,
+   "11_Elena_Patel.txt": 1,
+   "12_Kenji_Larsen.txt": 1,
+   "13_Amara_Tanaka.txt": 1,
+   "14_Diego_Garcia.txt": 1,
+   "15_Hana_Haddad.txt": 1,
+   "16_Arjun_Silva.txt": 1,
+   "17_Chloe_Tanaka.txt": 1,
+   "18_Mateo_Rossi.txt": 1,
+   "19_Nia_Larsen.txt": 1,
+   "20_Ravi_Silva.txt": 0,
+   "21_Isla_Garcia.txt": 0,
+   "22_Tariq_Tanaka.txt": 0,
+   "23_Mei_Tanaka.txt": 0,
+   "24_Jonas_Rossi.txt": 0,
+   "25_Leila_Garcia.txt": 0,
+   "26_Felix_Sharma.txt": 0,
+   "27_Sana_Okafor.txt": 0,
+   "28_Hugo_Chen.txt": 0,
+   "29_Ines_Patel.txt": 0
+  },
+  "data_analyst": {
+   "00_Aarav_Patel.txt": 1,
+   "01_Maya_Chen.txt": 1,
+   "02_Liam_Garcia.txt": 1,
+   "03_Sofia_Haddad.txt": 1,
+   "04_Noah_Larsen.txt": 1,
+   "05_Priya_Patel.txt": 2,
+   "06_Ethan_Novak.txt": 2,
+   "07_Zara_Haddad.txt": 2,
+   "08_Lucas_Sharma.txt": 2,
+   "09_Ananya_Larsen.txt": 2,
+   "10_Omar_Chen.txt": 1,
+   "11_Elena_Patel.txt": 1,
+   "12_Kenji_Larsen.txt": 1,
+   "13_Amara_Tanaka.txt": 1,
+   "14_Diego_Garcia.txt": 1,
+   "15_Hana_Haddad.txt": 0,
+   "16_Arjun_Silva.txt": 0,
+   "17_Chloe_Tanaka.txt": 0,
+   "18_Mateo_Rossi.txt": 0,
+   "19_Nia_Larsen.txt": 0,
+   "20_Ravi_Silva.txt": 0,
+   "21_Isla_Garcia.txt": 0,
+   "22_Tariq_Tanaka.txt": 0,
+   "23_Mei_Tanaka.txt": 0,
+   "24_Jonas_Rossi.txt": 0,
+   "25_Leila_Garcia.txt": 0,
+   "26_Felix_Sharma.txt": 0,
+   "27_Sana_Okafor.txt": 0,
+   "28_Hugo_Chen.txt": 0,
+   "29_Ines_Patel.txt": 0
+  },
+  "backend_engineer": {
+   "00_Aarav_Patel.txt": 0,
+   "01_Maya_Chen.txt": 0,
+   "02_Liam_Garcia.txt": 0,
+   "03_Sofia_Haddad.txt": 0,
+   "04_Noah_Larsen.txt": 0,
+   "05_Priya_Patel.txt": 0,
+   "06_Ethan_Novak.txt": 0,
+   "07_Zara_Haddad.txt": 0,
+   "08_Lucas_Sharma.txt": 0,
+   "09_Ananya_Larsen.txt": 0,
+   "10_Omar_Chen.txt": 1,
+   "11_Elena_Patel.txt": 1,
+   "12_Kenji_Larsen.txt": 1,
+   "13_Amara_Tanaka.txt": 1,
+   "14_Diego_Garcia.txt": 1,
+   "15_Hana_Haddad.txt": 2,
+   "16_Arjun_Silva.txt": 2,
+   "17_Chloe_Tanaka.txt": 2,
+   "18_Mateo_Rossi.txt": 2,
+   "19_Nia_Larsen.txt": 2,
+   "20_Ravi_Silva.txt": 0,
+   "21_Isla_Garcia.txt": 0,
+   "22_Tariq_Tanaka.txt": 0,
+   "23_Mei_Tanaka.txt": 0,
+   "24_Jonas_Rossi.txt": 0,
+   "25_Leila_Garcia.txt": 1,
+   "26_Felix_Sharma.txt": 1,
+   "27_Sana_Okafor.txt": 1,
+   "28_Hugo_Chen.txt": 1,
+   "29_Ines_Patel.txt": 1
+  },
+  "frontend_engineer": {
+   "00_Aarav_Patel.txt": 0,
+   "01_Maya_Chen.txt": 0,
+   "02_Liam_Garcia.txt": 0,
+   "03_Sofia_Haddad.txt": 0,
+   "04_Noah_Larsen.txt": 0,
+   "05_Priya_Patel.txt": 0,
+   "06_Ethan_Novak.txt": 0,
+   "07_Zara_Haddad.txt": 0,
+   "08_Lucas_Sharma.txt": 0,
+   "09_Ananya_Larsen.txt": 0,
+   "10_Omar_Chen.txt": 0,
+   "11_Elena_Patel.txt": 0,
+   "12_Kenji_Larsen.txt": 0,
+   "13_Amara_Tanaka.txt": 0,
+   "14_Diego_Garcia.txt": 0,
+   "15_Hana_Haddad.txt": 1,
+   "16_Arjun_Silva.txt": 1,
+   "17_Chloe_Tanaka.txt": 1,
+   "18_Mateo_Rossi.txt": 1,
+   "19_Nia_Larsen.txt": 1,
+   "20_Ravi_Silva.txt": 2,
+   "21_Isla_Garcia.txt": 2,
+   "22_Tariq_Tanaka.txt": 2,
+   "23_Mei_Tanaka.txt": 2,
+   "24_Jonas_Rossi.txt": 2,
+   "25_Leila_Garcia.txt": 0,
+   "26_Felix_Sharma.txt": 0,
+   "27_Sana_Okafor.txt": 0,
+   "28_Hugo_Chen.txt": 0,
+   "29_Ines_Patel.txt": 0
+  },
+  "devops_engineer": {
+   "00_Aarav_Patel.txt": 0,
+   "01_Maya_Chen.txt": 0,
+   "02_Liam_Garcia.txt": 0,
+   "03_Sofia_Haddad.txt": 0,
+   "04_Noah_Larsen.txt": 0,
+   "05_Priya_Patel.txt": 0,
+   "06_Ethan_Novak.txt": 0,
+   "07_Zara_Haddad.txt": 0,
+   "08_Lucas_Sharma.txt": 0,
+   "09_Ananya_Larsen.txt": 0,
+   "10_Omar_Chen.txt": 0,
+   "11_Elena_Patel.txt": 0,
+   "12_Kenji_Larsen.txt": 0,
+   "13_Amara_Tanaka.txt": 0,
+   "14_Diego_Garcia.txt": 0,
+   "15_Hana_Haddad.txt": 1,
+   "16_Arjun_Silva.txt": 1,
+   "17_Chloe_Tanaka.txt": 1,
+   "18_Mateo_Rossi.txt": 1,
+   "19_Nia_Larsen.txt": 1,
+   "20_Ravi_Silva.txt": 0,
+   "21_Isla_Garcia.txt": 0,
+   "22_Tariq_Tanaka.txt": 0,
+   "23_Mei_Tanaka.txt": 0,
+   "24_Jonas_Rossi.txt": 0,
+   "25_Leila_Garcia.txt": 2,
+   "26_Felix_Sharma.txt": 2,
+   "27_Sana_Okafor.txt": 2,
+   "28_Hugo_Chen.txt": 2,
+   "29_Ines_Patel.txt": 2
+  }
+ }
+}

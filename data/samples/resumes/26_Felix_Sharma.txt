@@ -1,0 +1,14 @@
+Felix Sharma
+felix@example.com | Remote
+
+SUMMARY
+DevOps Engineer with 9 years of experience.
+
+EXPERIENCE
+DevOps Engineer, Acme Corp (synthetic)
+- Put dashboards and paging alerts in place so on-call engineers see problems early
+- Created automated build and release pipelines that ship dozens of times per day
+- Scripted server setup so machines are reproducible without manual steps
+
+EDUCATION
+B.Tech, Computer Science
