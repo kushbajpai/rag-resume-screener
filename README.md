@@ -38,6 +38,16 @@ flowchart LR
 Half the resumes are written as paraphrased prose ("lets users ask questions over a pile of documents") instead of keywords - keyword search misses them, semantic retrieval finds them. Reproduce: `python -m eval.run`.
 Latency includes per-request re-indexing (demo scale), not a tuned production number.
 
+## Local LLM grounding (Ollama)
+Does a local model produce explanations that pass the citation guardrails? (6 explanations per model, CPU only, tiny sample - directional, not a benchmark.) Reproduce: `python -m eval.llm_eval llama3.1 phi3`.
+
+| Model | Accepted (grounded) | Pass rate | s / explanation | Rejection reasons |
+|---|---|---|---|---|
+| llama3.1 | 4/6 | 67% | 81 | guardrail:2, unsupported:2 |
+| phi3 | 0/6 | 0% | 45 | guardrail:6, uncited:6 |
+
+Takeaway: llama3.1 mostly cites correctly; phi3 never cites, so every answer falls back to the template. Without the guardrails those uncited answers would have reached the recruiter.
+
 ## Quickstart
 ```powershell
 pip install -r requirements.txt
