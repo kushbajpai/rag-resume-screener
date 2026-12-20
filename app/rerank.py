@@ -7,7 +7,7 @@ So: cheap retriever pulls top-N, the cross-encoder re-scores only those N (laten
 import os
 
 from .core.models import Chunk, Hit
-from .embeddings import _prefer_offline
+from .embeddings import _is_cached
 
 MODEL = os.getenv("RERANK_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2")
 _model = None
@@ -16,9 +16,8 @@ _model = None
 def _get():
     global _model
     if _model is None:
-        _prefer_offline(MODEL)
         from sentence_transformers import CrossEncoder
-        _model = CrossEncoder(MODEL)
+        _model = CrossEncoder(MODEL, local_files_only=_is_cached(MODEL))
     return _model
 
 
