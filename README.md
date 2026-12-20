@@ -6,6 +6,8 @@
 
 ![TalentLens demo: load sample resumes, pick a job description, and get a ranked shortlist where every score cites resume evidence](docs/demo.gif)
 
+Try it without installing: a single-file browser demo (keyword retrievers only) is built by `python scripts/build_demo.py` into `demo/index.html` - open it locally or host it on GitHub Pages.
+
 ## Why it's interesting
 - **Measured, not vibes** - every architectural step is justified by an ablation on a labelled set.
 - **Grounded** - explanations cite resume snippets `[c1]`; a guardrail rejects any uncited/unsupported LLM claim and falls back to a template.

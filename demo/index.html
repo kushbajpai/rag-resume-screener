@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalentLens - Resume Screener (browser demo)</title>
+<meta name="claude:search" content="An interactive resume screening demo that runs entirely in the browser. Load sample resumes or paste your own, paste a job description, and get a ranked shortlist with score rings, matched and missing skill chips and evidence snippets. Dark gradient dashboard with three panels. Also known as an applicant tracking or candidate ranking tool.">
+<style>
+:root{--bg:#0f1020;--panel:#171933;--panel2:#1e2142;--ink:#eef0ff;--mute:#9aa0c7;--line:#2c3060;
+--brand:#8b7bff;--brand2:#ff7ac3;--ok:#3ddc97;--warn:#ffb454;--bad:#ff6b8b;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif;color:var(--ink);
+background:radial-gradient(1200px 600px at 10% -10%,#2b2670 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#5b1f5c55 0,transparent 55%),var(--bg);min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 28px}
+.brand{display:flex;gap:14px;align-items:center}
+.logo{font-size:34px;background:linear-gradient(135deg,var(--brand),var(--brand2));-webkit-background-clip:text;color:transparent}
+h1{margin:0;font-size:22px;letter-spacing:.3px}.brand p{margin:0;color:var(--mute);font-size:13px}
+.banner{margin:0 28px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:#ffffff08;color:var(--mute);font-size:13px}
+.layout{display:grid;grid-template-columns:300px 360px 1fr;gap:18px;padding:18px 28px 40px;align-items:start}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}}
+.panel{background:linear-gradient(180deg,var(--panel),#14162d);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 10px 40px #0006}
+h2{margin:0 0 14px;font-size:15px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.8px;display:flex;gap:8px;align-items:center}
+.count{background:var(--brand);color:#fff;border-radius:99px;padding:0 9px;font-size:12px}
+.meta{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:400;font-size:12px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;transition:.2s;background:#ffffff05}
+.drop:hover,.drop.over{border-color:var(--brand);background:#8b7bff14;transform:translateY(-2px)}
+.drop-ico{font-size:30px;color:var(--brand)}.drop small{display:block;color:var(--mute)}
+.row{display:flex;gap:8px;margin:12px 0}.row>*{flex:1}
+button,select,textarea{font:inherit;color:var(--ink)}
+button{border:0;border-radius:12px;padding:10px 14px;cursor:pointer;transition:.15s}
+.primary{width:100%;background:linear-gradient(135deg,var(--brand),var(--brand2));font-weight:700;padding:13px;box-shadow:0 8px 24px #8b7bff55}
+.primary:hover{transform:translateY(-1px);filter:brightness(1.08)}.primary:disabled{opacity:.6;cursor:wait}
+.ghost{background:var(--panel2);border:1px solid var(--line);font-size:13px}.ghost:hover{border-color:var(--brand)}
+.danger{flex:0 0 auto;color:var(--bad)}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px;min-width:0}
+textarea{width:100%;height:260px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical;margin-bottom:12px}
+.people{list-style:none;padding:0;margin:0;max-height:430px;overflow:auto}
+.people li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;font-size:13px}
+.people li:hover{background:#ffffff0a}.people .x{color:var(--mute);cursor:pointer}.people .x:hover{color:var(--bad)}
+.warn{color:var(--warn);font-size:11px}
+.skills-box{margin-top:16px}.skills-box small{color:var(--mute)}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;margin:3px 4px 3px 0;border:1px solid transparent}
+.chip.ok{background:#3ddc9722;color:var(--ok);border-color:#3ddc9755}
+.chip.miss{background:#ff6b8b1f;color:var(--bad);border-color:#ff6b8b55;text-decoration:line-through;text-decoration-thickness:1px}
+.chip.nice{background:#8b7bff22;color:#b9afff;border-color:#8b7bff55}
+.chip.tog{cursor:pointer;user-select:none}.chip.must{background:#ffb45422;color:var(--warn);border-color:#ffb45466}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;display:grid;grid-template-columns:76px 1fr;gap:16px;animation:in .4s both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.card h3{margin:0;font-size:17px}.rank{color:var(--mute);font-size:12px}
+.ring{position:relative;width:76px;height:76px}.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px}
+.bars{display:grid;gap:5px;margin:10px 0}.bar{display:grid;grid-template-columns:90px 1fr 38px;gap:8px;align-items:center;font-size:12px;color:var(--mute)}
+.bar i{display:block;height:6px;border-radius:9px;background:#ffffff14;overflow:hidden}.bar i s{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:9px}
+.why{background:#00000030;border-left:3px solid var(--brand);padding:8px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:13px;color:#d6d9ff}
+.ev{font-size:12.5px;color:var(--mute);border-left:2px solid var(--line);padding-left:10px;margin:6px 0;font-style:italic}
+.cap{font-size:11px;color:var(--warn);margin-left:8px}
+.empty{text-align:center;color:var(--mute);padding:60px 10px}
+.toggle{display:flex;align-items:center;gap:8px;color:var(--mute);cursor:pointer}.toggle input{display:none}
+.toggle span{width:38px;height:22px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;transition:.2s}
+.toggle span:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--mute);transition:.2s}
+.toggle input:checked+span{background:var(--brand)}.toggle input:checked+span:after{left:18px;background:#fff}
+
+.src{float:right;font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);margin-left:8px}
+.cite{display:inline-block;background:var(--brand);color:#fff;border-radius:6px;padding:0 6px;font-size:11px;text-decoration:none;margin:0 2px}
+.ev b{color:var(--brand);font-style:normal;margin-right:6px}.ev em{color:#b9afff;margin-right:2px}
+.ev.flash{background:#8b7bff33;border-left-color:var(--brand);transition:.3s}
+.people{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+
+.top-right{display:flex;align-items:center;gap:18px}
+.pill{font-size:12px;padding:4px 12px;border-radius:99px;background:#ffb45422;color:var(--warn);border:1px solid #ffb45455;animation:pulse 1.6s infinite}
+.pill.ok{background:#3ddc9722;color:var(--ok);border-color:#3ddc9755;animation:none}.pill.bad{background:#ff6b8b22;color:var(--bad);animation:none}
+@keyframes pulse{50%{opacity:.5}}
+textarea{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+
+.row select{font-size:12.5px;text-overflow:ellipsis}.row select:last-child{flex:1.5}
+
+.demo-note{margin:10px 28px 0;padding:10px 16px;border:1px solid #ffb45455;border-radius:12px;background:#ffb45412;color:#ffd9a0;font-size:13px}
+.demo-note a{color:#ffd9a0}
+.layout{grid-template-columns:300px 360px 1fr}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}}
+.paste{width:100%;height:80px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;resize:vertical}
+.drop{cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">&#9678;</span><div><h1>TalentLens</h1><p>Evidence-first resume screening</p></div></div>
+  <div class="top-right"><label class="toggle"><input type="checkbox" id="blind"><span></span> Blind mode</label></div>
+</header>
+<div class="banner">&#129517; Decision support, not a decision-maker. Every score shows its evidence - a human makes the call.</div>
+<div class="demo-note">Browser demo: keyword retrievers only (TF-IDF, BM25, lexical hybrid). Everything runs in this page; nothing is uploaded. The full app adds dense embeddings, a vector DB, cross-encoder reranking and guardrailed LLM explanations - see the <a href="https://github.com/kushbajpai/rag-resume-screener" target="_blank" rel="noopener">GitHub repo</a>.</div>
+
+<main class="layout">
+  <section class="panel left">
+    <h2>1 &middot; Candidates <span class="count" id="count">0</span></h2>
+    <div class="drop" id="drop"><div class="drop-ico">&#8682;</div><b>Drop .txt resumes here</b><small>or click to choose files</small>
+      <input type="file" id="file" multiple accept=".txt,.md" hidden></div>
+    <div class="row"><button class="ghost" id="sample">&#10024; Load 30 sample resumes</button><button class="ghost danger" id="clear">Clear</button></div>
+    <textarea class="paste" id="paste" placeholder="...or paste one resume here, then click Add"></textarea>
+    <div class="row"><button class="ghost" id="addPaste">Add pasted resume</button></div>
+    <ul id="list" class="people"></ul>
+  </section>
+
+  <section class="panel mid">
+    <h2>2 &middot; Job description</h2>
+    <div class="row"><select id="jdPick"><option value="">Load a sample JD...</option></select><select id="mode"></select></div>
+    <textarea id="jd" placeholder="Paste a job description. Put must-haves under 'Requirements:' and extras under 'Nice to have:'"></textarea>
+    <button class="primary" id="go">Screen candidates &rarr;</button>
+    <div id="skillsBox" class="skills-box" hidden><small>Detected skills - click to toggle must-have / nice-to-have</small><div id="jdChips"></div></div>
+  </section>
+
+  <section class="panel right">
+    <h2>3 &middot; Ranked shortlist <span class="meta" id="meta"></span></h2>
+    <div id="results"><div class="empty">Results appear here.<br><small>Load samples, pick a JD, press Screen.</small></div></div>
+  </section>
+</main>
+
+<script>
+const TAXONOMY = {"python": [], "java": [], "javascript": ["js"], "typescript": [], "sql": [], "golang": [], "rust": [], "c++": [], "bash": ["shell scripting"], "machine learning": ["ml"], "deep learning": [], "nlp": ["natural language processing"], "computer vision": [], "pytorch": [], "tensorflow": [], "scikit-learn": ["sklearn"], "pandas": [], "numpy": [], "llm": ["llms", "large language models", "large language model"], "rag": ["retrieval augmented generation", "retrieval-augmented generation"], "embeddings": ["vector embeddings", "embedding models"], "vector database": ["vector databases", "chroma", "pinecone", "faiss", "pgvector"], "langchain": [], "prompt engineering": [], "fine-tuning": ["finetuning", "fine tuning"], "mlops": [], "feature engineering": [], "a/b testing": ["ab testing", "experimentation"], "tableau": [], "power bi": ["powerbi"], "excel": [], "statistics": ["statistical analysis"], "data visualization": ["data visualisation", "dashboards"], "etl": ["data pipelines"], "spark": ["pyspark"], "airflow": [], "kafka": [], "dbt": [], "snowflake": [], "data warehouse": ["data warehousing", "bigquery", "redshift"], "rest api": ["rest apis", "restful", "restful apis", "api development"], "fastapi": [], "django": [], "flask": [], "node.js": ["nodejs"], "spring boot": [], "microservices": [], "graphql": [], "postgresql": ["postgres"], "mysql": [], "mongodb": [], "redis": [], "grpc": [], "react": ["reactjs", "react.js"], "vue": ["vue.js"], "angular": [], "html": [], "css": [], "tailwind": ["tailwindcss"], "next.js": ["nextjs"], "jest": [], "accessibility": ["a11y", "wcag"], "webpack": ["vite"], "docker": [], "kubernetes": ["k8s"], "terraform": [], "aws": ["amazon web services"], "gcp": ["google cloud"], "azure": [], "ci/cd": ["github actions", "jenkins", "gitlab ci"], "linux": [], "prometheus": [], "grafana": [], "ansible": [], "monitoring": ["observability"], "git": [], "agile": ["scrum"]};
+const SAMPLES = [{"filename": "00_Aarav_Patel.txt", "text": "Aarav Patel\naarav@example.com | Remote\n\nSUMMARY\nMachine Learning Engineer with 2 years of experience.\n\nSKILLS\npytorch, aws, vector database, rag, python, llm, git\n\nEXPERIENCE\nMachine Learning Engineer, Acme Corp (synthetic)\n- Fine-tuned LLM models with PyTorch, cutting inference cost by 35%\n- Developed NLP classifiers in Python reaching 0.91 F1\n- Built a RAG pipeline with embeddings and a vector database serving 2M documents\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "01_Maya_Chen.txt", "text": "Maya Chen\nmaya@example.com | Remote\n\nSUMMARY\nMachine Learning Engineer with 3 years of experience.\n\nEXPERIENCE\nMachine Learning Engineer, Acme Corp (synthetic)\n- Created text understanding models that sort support tickets with 91% accuracy\n- Adapted pretrained neural language models to our domain and trimmed serving cost by a third\n- Designed a system that lets users ask questions over a huge pile of company documents, finding relevant passages before a language model writes the answer\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "02_Liam_Garcia.txt", "text": "Liam Garcia\nliam@example.com | Remote\n\nSUMMARY\nMachine Learning Engineer with 4 years of experience.\n\nSKILLS\npython, nlp, vector database, aws, machine learning, docker, mlops\n\nEXPERIENCE\nMachine Learning Engineer, Acme Corp (synthetic)\n- Built a RAG pipeline with embeddings and a vector database serving 2M documents\n- Deployed machine learning models with Docker on AWS using MLOps best practices\n- Fine-tuned LLM models with PyTorch, cutting inference cost by 35%\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "03_Sofia_Haddad.txt", "text": "Sofia Haddad\nsofia@example.com | Remote\n\nSUMMARY\nMachine Learning Engineer with 3 years of experience.\n\nEXPERIENCE\nMachine Learning Engineer, Acme Corp (synthetic)\n- Designed a system that lets users ask questions over a huge pile of company documents, finding relevant passages before a language model writes the answer\n- Packaged trained models into containers and shipped them to the cloud with automated retraining\n- Adapted pretrained neural language models to our domain and trimmed serving cost by a third\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "04_Noah_Larsen.txt", "text": "Noah Larsen\nnoah@example.com | Remote\n\nSUMMARY\nMachine Learning Engineer with 9 years of experience.\n\nSKILLS\ndocker, mlops, aws, embeddings, rag, nlp, llm\n\nEXPERIENCE\nMachine Learning Engineer, Acme Corp (synthetic)\n- Built a RAG pipeline with embeddings and a vector database serving 2M documents\n- Deployed machine learning models with Docker on AWS using MLOps best practices\n- Developed NLP classifiers in Python reaching 0.91 F1\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "05_Priya_Patel.txt", "text": "Priya Patel\npriya@example.com | Remote\n\nSUMMARY\nData Analyst with 9 years of experience.\n\nSKILLS\npython, excel, pandas, tableau, data visualization, power bi, a/b testing\n\nEXPERIENCE\nData Analyst, Acme Corp (synthetic)\n- Ran A/B testing and statistics to measure checkout experiments\n- Built Tableau and Power BI dashboards for the sales leadership team\n- Automated weekly Excel reporting saving 10 hours per week\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "06_Ethan_Novak.txt", "text": "Ethan Novak\nethan@example.com | Remote\n\nSUMMARY\nData Analyst with 3 years of experience.\n\nEXPERIENCE\nData Analyst, Acme Corp (synthetic)\n- Turned raw sales numbers into interactive charts that executives check every morning\n- Replaced a manual spreadsheet routine with a scheduled job, freeing a day each week\n- Dug into customer churn by querying relational tables and scripting the analysis\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "07_Zara_Haddad.txt", "text": "Zara Haddad\nzara@example.com | Remote\n\nSUMMARY\nData Analyst with 3 years of experience.\n\nSKILLS\na/b testing, power bi, sql, data visualization, tableau, python, pandas\n\nEXPERIENCE\nData Analyst, Acme Corp (synthetic)\n- Ran A/B testing and statistics to measure checkout experiments\n- Wrote complex SQL queries and Python pandas scripts to analyze churn\n- Automated weekly Excel reporting saving 10 hours per week\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "08_Lucas_Sharma.txt", "text": "Lucas Sharma\nlucas@example.com | Remote\n\nSUMMARY\nData Analyst with 4 years of experience.\n\nEXPERIENCE\nData Analyst, Acme Corp (synthetic)\n- Designed controlled experiments on the checkout flow and judged significance of the lift\n- Replaced a manual spreadsheet routine with a scheduled job, freeing a day each week\n- Dug into customer churn by querying relational tables and scripting the analysis\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "09_Ananya_Larsen.txt", "text": "Ananya Larsen\nananya@example.com | Remote\n\nSUMMARY\nData Analyst with 9 years of experience.\n\nSKILLS\npython, pandas, excel, statistics, data visualization, power bi, a/b testing\n\nEXPERIENCE\nData Analyst, Acme Corp (synthetic)\n- Built Tableau and Power BI dashboards for the sales leadership team\n- Wrote complex SQL queries and Python pandas scripts to analyze churn\n- Automated weekly Excel reporting saving 10 hours per week\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "10_Omar_Chen.txt", "text": "Omar Chen\nomar@example.com | Remote\n\nSUMMARY\nData Engineer with 8 years of experience.\n\nSKILLS\naws, kafka, spark, snowflake, data warehouse, dbt, docker\n\nEXPERIENCE\nData Engineer, Acme Corp (synthetic)\n- Modeled a Snowflake data warehouse with dbt\n- Containerized jobs with Docker and deployed to AWS\n- Streamed events through Kafka into the data warehouse\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "11_Elena_Patel.txt", "text": "Elena Patel\nelena@example.com | Remote\n\nSUMMARY\nData Engineer with 9 years of experience.\n\nEXPERIENCE\nData Engineer, Acme Corp (synthetic)\n- Packaged batch jobs so they run identically on a laptop and in the cloud\n- Moved terabytes of daily logs through scheduled transformation jobs into analytics storage\n- Wired up real-time event streams so dashboards update within seconds\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "12_Kenji_Larsen.txt", "text": "Kenji Larsen\nkenji@example.com | Remote\n\nSUMMARY\nData Engineer with 4 years of experience.\n\nSKILLS\npython, spark, snowflake, etl, kafka, aws, dbt\n\nEXPERIENCE\nData Engineer, Acme Corp (synthetic)\n- Modeled a Snowflake data warehouse with dbt\n- Containerized jobs with Docker and deployed to AWS\n- Streamed events through Kafka into the data warehouse\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "13_Amara_Tanaka.txt", "text": "Amara Tanaka\namara@example.com | Remote\n\nSUMMARY\nData Engineer with 2 years of experience.\n\nEXPERIENCE\nData Engineer, Acme Corp (synthetic)\n- Moved terabytes of daily logs through scheduled transformation jobs into analytics storage\n- Designed the central analytical store and the modelling layer that analysts query\n- Wired up real-time event streams so dashboards update within seconds\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "14_Diego_Garcia.txt", "text": "Diego Garcia\ndiego@example.com | Remote\n\nSUMMARY\nData Engineer with 4 years of experience.\n\nSKILLS\nspark, sql, etl, python, data warehouse, snowflake, kafka\n\nEXPERIENCE\nData Engineer, Acme Corp (synthetic)\n- Built ETL pipelines in Spark and Airflow processing 5TB daily\n- Containerized jobs with Docker and deployed to AWS\n- Modeled a Snowflake data warehouse with dbt\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "15_Hana_Haddad.txt", "text": "Hana Haddad\nhana@example.com | Remote\n\nSUMMARY\nBackend Engineer with 7 years of experience.\n\nSKILLS\nfastapi, postgresql, microservices, aws, docker, rest api, redis\n\nEXPERIENCE\nBackend Engineer, Acme Corp (synthetic)\n- Designed REST API services with FastAPI and PostgreSQL handling 3k requests per second\n- Split a monolith into microservices with Docker and CI/CD\n- Deployed services on AWS with GitHub Actions\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "16_Arjun_Silva.txt", "text": "Arjun Silva\narjun@example.com | Remote\n\nSUMMARY\nBackend Engineer with 7 years of experience.\n\nEXPERIENCE\nBackend Engineer, Acme Corp (synthetic)\n- Built HTTP services that mobile and web clients call, backed by a relational database, handling thousands of requests a second\n- Automated build, test and release so every merge reaches production safely\n- Broke a large legacy application into small independently deployable services\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "17_Chloe_Tanaka.txt", "text": "Chloe Tanaka\nchloe@example.com | Remote\n\nSUMMARY\nBackend Engineer with 6 years of experience.\n\nSKILLS\ngit, python, postgresql, redis, rest api, fastapi, aws\n\nEXPERIENCE\nBackend Engineer, Acme Corp (synthetic)\n- Introduced Redis caching, cutting p95 latency by 40%\n- Split a monolith into microservices with Docker and CI/CD\n- Designed REST API services with FastAPI and PostgreSQL handling 3k requests per second\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "18_Mateo_Rossi.txt", "text": "Mateo Rossi\nmateo@example.com | Remote\n\nSUMMARY\nBackend Engineer with 5 years of experience.\n\nEXPERIENCE\nBackend Engineer, Acme Corp (synthetic)\n- Built HTTP services that mobile and web clients call, backed by a relational database, handling thousands of requests a second\n- Added an in-memory cache layer which brought response times down by 40%\n- Broke a large legacy application into small independently deployable services\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "19_Nia_Larsen.txt", "text": "Nia Larsen\nnia@example.com | Remote\n\nSUMMARY\nBackend Engineer with 6 years of experience.\n\nSKILLS\npostgresql, aws, ci/cd, rest api, docker, python, redis\n\nEXPERIENCE\nBackend Engineer, Acme Corp (synthetic)\n- Split a monolith into microservices with Docker and CI/CD\n- Designed REST API services with FastAPI and PostgreSQL handling 3k requests per second\n- Deployed services on AWS with GitHub Actions\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "20_Ravi_Silva.txt", "text": "Ravi Silva\nravi@example.com | Remote\n\nSUMMARY\nFrontend Engineer with 9 years of experience.\n\nSKILLS\naccessibility, tailwind, git, javascript, typescript, jest, next.js\n\nEXPERIENCE\nFrontend Engineer, Acme Corp (synthetic)\n- Migrated the marketing site to Next.js, doubling Lighthouse scores\n- Built a React and TypeScript design system with Tailwind used by 12 teams\n- Improved accessibility to WCAG AA and tested with Jest\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "21_Isla_Garcia.txt", "text": "Isla Garcia\nisla@example.com | Remote\n\nSUMMARY\nFrontend Engineer with 8 years of experience.\n\nEXPERIENCE\nFrontend Engineer, Acme Corp (synthetic)\n- Rebuilt the public website with server-side rendering and made pages load twice as fast\n- Created a shared library of interface components that a dozen product teams reuse\n- Made the web app usable with screen readers and keyboard-only navigation, backed by automated tests\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "22_Tariq_Tanaka.txt", "text": "Tariq Tanaka\ntariq@example.com | Remote\n\nSUMMARY\nFrontend Engineer with 8 years of experience.\n\nSKILLS\njest, tailwind, typescript, next.js, git, html, css\n\nEXPERIENCE\nFrontend Engineer, Acme Corp (synthetic)\n- Improved accessibility to WCAG AA and tested with Jest\n- Wrote responsive HTML and CSS for the checkout flow\n- Built a React and TypeScript design system with Tailwind used by 12 teams\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "23_Mei_Tanaka.txt", "text": "Mei Tanaka\nmei@example.com | Remote\n\nSUMMARY\nFrontend Engineer with 9 years of experience.\n\nEXPERIENCE\nFrontend Engineer, Acme Corp (synthetic)\n- Created a shared library of interface components that a dozen product teams reuse\n- Rebuilt the public website with server-side rendering and made pages load twice as fast\n- Crafted the layouts and styling for the purchase flow across phones and desktops\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "24_Jonas_Rossi.txt", "text": "Jonas Rossi\njonas@example.com | Remote\n\nSUMMARY\nFrontend Engineer with 5 years of experience.\n\nSKILLS\njavascript, next.js, typescript, css, tailwind, accessibility, html\n\nEXPERIENCE\nFrontend Engineer, Acme Corp (synthetic)\n- Migrated the marketing site to Next.js, doubling Lighthouse scores\n- Built a React and TypeScript design system with Tailwind used by 12 teams\n- Wrote responsive HTML and CSS for the checkout flow\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "25_Leila_Garcia.txt", "text": "Leila Garcia\nleila@example.com | Remote\n\nSUMMARY\nDevOps Engineer with 4 years of experience.\n\nSKILLS\nci/cd, python, aws, linux, terraform, monitoring, ansible\n\nEXPERIENCE\nDevOps Engineer, Acme Corp (synthetic)\n- Ran Kubernetes clusters on AWS provisioned with Terraform\n- Built CI/CD pipelines with GitHub Actions and Docker\n- Automated Linux server configuration with Ansible\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "26_Felix_Sharma.txt", "text": "Felix Sharma\nfelix@example.com | Remote\n\nSUMMARY\nDevOps Engineer with 9 years of experience.\n\nEXPERIENCE\nDevOps Engineer, Acme Corp (synthetic)\n- Put dashboards and paging alerts in place so on-call engineers see problems early\n- Created automated build and release pipelines that ship dozens of times per day\n- Scripted server setup so machines are reproducible without manual steps\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "27_Sana_Okafor.txt", "text": "Sana Okafor\nsana@example.com | Remote\n\nSUMMARY\nDevOps Engineer with 9 years of experience.\n\nSKILLS\nterraform, grafana, docker, kubernetes, monitoring, linux, ci/cd\n\nEXPERIENCE\nDevOps Engineer, Acme Corp (synthetic)\n- Ran Kubernetes clusters on AWS provisioned with Terraform\n- Automated Linux server configuration with Ansible\n- Set up Prometheus and Grafana monitoring and alerting\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "28_Hugo_Chen.txt", "text": "Hugo Chen\nhugo@example.com | Remote\n\nSUMMARY\nDevOps Engineer with 9 years of experience.\n\nEXPERIENCE\nDevOps Engineer, Acme Corp (synthetic)\n- Operated container orchestration clusters in the cloud, all defined as code\n- Scripted server setup so machines are reproducible without manual steps\n- Put dashboards and paging alerts in place so on-call engineers see problems early\n\nEDUCATION\nB.Tech, Computer Science"}, {"filename": "29_Ines_Patel.txt", "text": "Ines Patel\nines@example.com | Remote\n\nSUMMARY\nDevOps Engineer with 6 years of experience.\n\nSKILLS\ngrafana, python, ansible, monitoring, ci/cd, docker, prometheus\n\nEXPERIENCE\nDevOps Engineer, Acme Corp (synthetic)\n- Built CI/CD pipelines with GitHub Actions and Docker\n- Set up Prometheus and Grafana monitoring and alerting\n- Automated Linux server configuration with Ansible\n\nEDUCATION\nB.Tech, Computer Science"}];   // [{filename, text}]
+const JDS = {"backend_engineer": "Backend Engineer - Platform\n\nRequirements:\n- Python with FastAPI, designing REST API services\n- PostgreSQL and Redis\n- Docker and microservices architecture\n- CI/CD pipelines\n\nNice to have:\n- AWS experience\n- Git workflows\n", "data_analyst": "Data Analyst - Growth\n\nRequirements:\n- Advanced SQL and Excel\n- Tableau or Power BI dashboards\n- Statistics and A/B testing\n- Python and pandas for analysis\n\nPreferred:\n- Data visualization storytelling\n", "devops_engineer": "DevOps / SRE Engineer\n\nRequirements:\n- Kubernetes and Docker in production\n- Terraform and AWS\n- CI/CD pipelines\n- Linux and monitoring with Prometheus or Grafana\n\nA plus:\n- Ansible\n- Python scripting\n", "frontend_engineer": "Frontend Engineer - Web App\n\nRequirements:\n- React and TypeScript\n- HTML and CSS, Tailwind\n- Accessibility best practices\n- Jest testing\n\nBonus:\n- Next.js\n", "ml_engineer": "Machine Learning Engineer - GenAI Platform\n\nRequirements:\n- Strong Python and PyTorch experience\n- Hands-on with LLM applications, RAG and embeddings\n- Experience with NLP and machine learning in production\n- Docker and AWS deployment\n\nNice to have:\n- Vector database experience\n- MLOps practices\n"};           // {name: text}
+const W = { must: 0.45, nice: 0.15, sem: 0.40, gate: 0.5, cap: 40 };
+
+/* ---------- skills ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
+const PATS = Object.entries(TAXONOMY).map(([canon, syns]) => {
+  const forms = [...new Set([canon, ...syns])].sort((a, b) => b.length - a.length).map(reEsc).join('|');
+  return [canon, new RegExp(`(?<![A-Za-z0-9+#.])(?:${forms})(?![A-Za-z0-9+#])`, 'i')];
+});
+const extractSkills = t => PATS.filter(([, p]) => p.test(t)).map(([c]) => c);
+
+function parseJD(text) {
+  let section = 'must'; const must = [], nice = [];
+  const NICE = /nice[- ]to[- ]have|preferred|bonus|plus\b|good to have|desirable|a plus/i, MUST = /required|requirements|must|you have|qualifications|responsibilities/i;
+  for (const raw of text.split(/\r?\n/)) {
+    const l = raw.trim(); if (!l) continue;
+    const header = l.length < 60 && (l.endsWith(':') || l === l.toUpperCase() || l.startsWith('#'));
+    if (header) { if (NICE.test(l)) section = 'nice'; else if (MUST.test(l)) section = 'must'; }
+    const target = ((section === 'nice' || NICE.test(l)) && !header) ? nice : must;
+    for (const s of extractSkills(l)) if (!must.includes(s) && !nice.includes(s)) target.push(s);
+  }
+  return { must, nice };
+}
+
+/* ---------- ingest ---------- */
+function guessName(text, filename) {
+  for (const line of text.split(/\r?\n/)) {
+    const l = line.trim();
+    if (l && l.split(/\s+/).length <= 4 && !l.includes('@') && !/\d/.test(l)) return l;
+    if (l) break;
+  }
+  return filename.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' ');
+}
+function redact(text, name) {
+  let lines = text.split(/\r?\n/);
+  if (lines.length && lines[0].trim() === name) lines = lines.slice(1);
+  return lines.join('\n').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]').replace(/(?<!\d)\+?\d[\d\s().-]{8,}\d(?!\d)/g, '[phone]').replace(/https?:\/\/\S+|www\.\S+/gi, '[link]');
+}
+const HEADER = /^[A-Z][A-Z &\/]{2,30}$/;
+function chunkResume(id, text, strategy) {
+  if (strategy === 'whole') return [{ id: id + ':0', rid: id, text, section: '' }];
+  let section = 'HEADER', buf = [], out = [];
+  const title = s => s.charAt(0) + s.slice(1).toLowerCase();
+  const flush = () => {
+    const body = buf.join(' ').trim(); buf = [];
+    if (body.length < 15) return;
+    const words = body.split(/\s+/);
+    for (let i = 0; i < words.length; i += 120)
+      out.push({ id: id + ':' + out.length, rid: id, section: title(section), text: title(section) + ': ' + words.slice(i, i + 120).join(' ') });
+  };
+  for (const line of text.split(/\r?\n/)) {
+    const s = line.trim();
+    if (HEADER.test(s)) { flush(); section = s; }
+    else if (/^[-\u2022*]\s+/.test(s)) { flush(); buf.push(s.replace(/^[-\u2022*]\s+/, '')); flush(); }
+    else if (s) buf.push(s); else flush();
+  }
+  flush(); return out;
+}
+
+/* ---------- retrieval (ports of the Python implementations) ---------- */
+const STOP = new Set('a an the and or of to in for with on at by from is are was were be as it this that we you our your will can'.split(' '));
+const tokenize = t => (t.toLowerCase().match(/[a-z0-9+#.]+/g) || []).map(x => x.replace(/^\.+|\.+$/g, '')).filter(x => x && !STOP.has(x));
+
+function tfidfSearch(chunks, query) {
+  const docs = chunks.map(c => tokenize(c.text)), n = docs.length, df = new Map();
+  docs.forEach(d => new Set(d).forEach(t => df.set(t, (df.get(t) || 0) + 1)));
+  const idf = t => Math.log((1 + n) / (1 + df.get(t))) + 1;
+  const vec = toks => { const m = new Map(), L = Math.max(toks.length, 1);
+    toks.forEach(t => { if (df.has(t)) m.set(t, (m.get(t) || 0) + 1); });
+    let norm = 0; for (const [t, c] of m) { const v = (c / L) * idf(t); m.set(t, v); norm += v * v; }
+    norm = Math.sqrt(norm) || 1; for (const [t, v] of m) m.set(t, v / norm); return m; };
+  const q = vec(tokenize(query));
+  return chunks.map((c, i) => { const d = vec(docs[i]); let s = 0; for (const [t, v] of q) if (d.has(t)) s += v * d.get(t); return { id: c.id, rid: c.rid, score: s }; }).sort((a, b) => b.score - a.score);
+}
+function bm25Search(chunks, query, k1 = 1.5, b = 0.75) {
+  const docs = chunks.map(c => { const m = new Map(); tokenize(c.text).forEach(t => m.set(t, (m.get(t) || 0) + 1)); return m; });
+  const len = docs.map(d => [...d.values()].reduce((a, x) => a + x, 0)), avg = len.reduce((a, x) => a + x, 0) / Math.max(len.length, 1);
+  const df = new Map(); docs.forEach(d => d.forEach((_, t) => df.set(t, (df.get(t) || 0) + 1)));
+  const n = chunks.length, q = new Set(tokenize(query));
+  return chunks.map((c, i) => { let s = 0;
+    q.forEach(t => { const tf = docs[i].get(t); if (!tf) return; const f = df.get(t), idf = Math.log(1 + (n - f + 0.5) / (f + 0.5));
+      s += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * len[i] / avg)); });
+    return { id: c.id, rid: c.rid, score: s }; }).sort((a, b) => b.score - a.score);
+}
+function rrf(lists, k = 60) {
+  const f = new Map(), owner = new Map();
+  lists.forEach(l => l.forEach((h, r) => { f.set(h.id, (f.get(h.id) || 0) + 1 / (k + r + 1)); owner.set(h.id, h.rid); }));
+  return [...f].map(([id, score]) => ({ id, rid: owner.get(id), score })).sort((a, b) => b.score - a.score);
+}
+const MODES = {
+  tfidf: { label: '1 - TF-IDF keyword baseline (whole resume)', chunking: 'whole', run: (c, q) => tfidfSearch(c, q) },
+  bm25: { label: '2 - BM25 + section chunks', chunking: 'section', run: (c, q) => bm25Search(c, q) },
+  hybrid: { label: '3 - Lexical hybrid: BM25 + TF-IDF (RRF)', chunking: 'section', run: (c, q) => rrf([bm25Search(c, q), tfidfSearch(c, q)]) },
+};
+
+/* ---------- pipeline ---------- */
+let resumes = [], last = null, must = [], nice = [], override = null;
+function addResume(filename, text) {
+  const name = guessName(text, filename);
+  resumes.push({ id: Math.random().toString(36).slice(2, 10), name, filename, text, skills: extractSkills(text) });
+}
+function rollup(hits) {
+  const per = new Map(); hits.forEach(h => { if (!per.has(h.rid)) per.set(h.rid, []); per.get(h.rid).push(h); });
+  const score = new Map(), ids = new Map();
+  per.forEach((hs, r) => { hs.sort((a, b) => b.score - a.score); const top = hs.slice(0, 3);
+    score.set(r, hs[0].score + 0.3 * top.reduce((a, x) => a + x.score, 0) / top.length); ids.set(r, hs.map(h => h.id)); });
+  return { score, ids };
+}
+const cover = (req, have) => req.length ? req.filter(s => have.has(s)).length / req.length : 1;
+function screen(jdText, mode) {
+  const job = parseJD(jdText); if (override) { job.must = override.must; job.nice = override.nice; }
+  const m = MODES[mode];
+  const chunks = resumes.flatMap(r => chunkResume(r.id, redact(r.text, r.name), m.chunking)), byId = Object.fromEntries(chunks.map(c => [c.id, c]));
+  const { score: best, ids } = rollup(m.run(chunks, jdText));
+  const vals = [...best.values()], lo = Math.min(...vals), hi = Math.max(...vals);
+  const results = resumes.map(r => {
+    const have = new Set(r.skills), sem = hi > lo ? ((best.get(r.id) ?? lo) - lo) / (hi - lo) : 1;
+    const mc = cover(job.must, have), nc = cover(job.nice, have), hasNice = job.nice.length > 0;
+    let wm = W.must, wn = W.nice, ws = W.sem; if (!hasNice) { const t = wm + ws; wm /= t; ws /= t; wn = 0; }
+    let score = 100 * (wm * mc + wn * nc + ws * sem); const gated = mc < W.gate; if (gated) score = Math.min(score, W.cap);
+    const matched = job.must.filter(s => have.has(s)), missing = job.must.filter(s => !have.has(s)), niceM = job.nice.filter(s => have.has(s));
+    let ev;
+    if (m.chunking === 'whole') {
+      const sk = [...matched, ...niceM];
+      ev = r.text.split(/\r?\n/).map(l => l.replace(/^[\s\-\u2022*]+/, '')).filter(l => l.length >= 25)
+        .map(l => ({ l, n: sk.filter(s => extractSkills(l).includes(s)).length })).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 3).map(x => ({ text: x.l, section: '' }));
+    } else {
+      ev = (ids.get(r.id) || []).map(i => byId[i]).filter(c => !['Summary', 'Education', 'Header'].includes(c.section) && c.text.length >= 60).slice(0, 3).map(c => ({ text: c.text, section: c.section }));
+    }
+    ev.forEach((e, i) => e.cite = 'c' + (i + 1));
+    const expl = `Covers ${matched.length}/${job.must.length} must-have skills.` + (missing.length ? ` Not evidenced: ${missing.join(', ')}.` : '') +
+      ` Text similarity to the JD is ${Math.round(sem * 100)}% of the best candidate.` + (gated ? ' Score capped: fewer than half of the must-haves were found.' : '');
+    return { id: r.id, name: r.name, score: Math.round(score * 10) / 10, gated, breakdown: { 'must have': mc, 'nice to have': nc, semantic: sem }, matched, missing, niceM, evidence: ev, expl };
+  }).sort((a, b) => b.score - a.score);
+  return { job, results };
+}
+
+/* ---------- UI ---------- */
+const $ = s => document.querySelector(s);
+function refresh() {
+  $('#count').textContent = resumes.length;
+  $('#list').innerHTML = resumes.map(r => `<li><span>${esc(r.name)}</span><span class="x" data-id="${r.id}">&#10005;</span></li>`).join('');
+}
+async function addFiles(files) { for (const f of files) addResume(f.name, await f.text()); refresh(); }
+const drop = $('#drop');
+drop.onclick = () => $('#file').click();
+$('#file').onchange = e => addFiles(e.target.files);
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+$('#sample').onclick = () => { if (!resumes.some(r => r.filename === SAMPLES[0].filename)) SAMPLES.forEach(s => addResume(s.filename, s.text)); refresh(); };
+$('#clear').onclick = () => { resumes = []; refresh(); };
+$('#addPaste').onclick = () => { const t = $('#paste').value.trim(); if (t) { addResume('pasted_resume.txt', t); $('#paste').value = ''; refresh(); } };
+$('#list').onclick = e => { if (e.target.dataset.id) { resumes = resumes.filter(r => r.id !== e.target.dataset.id); refresh(); } };
+
+$('#mode').innerHTML = Object.entries(MODES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+$('#mode').value = 'bm25';
+$('#jdPick').innerHTML += Object.keys(JDS).map(k => `<option value="${k}">${k.replace(/_/g, ' ')}</option>`).join('');
+$('#jdPick').onchange = e => { if (e.target.value) { $('#jd').value = JDS[e.target.value]; override = null; } };
+
+function ring(score) {
+  const r = 32, c = 2 * Math.PI * r, col = score >= 70 ? 'var(--ok)' : score >= 45 ? 'var(--warn)' : 'var(--bad)';
+  return `<div class="ring"><svg width="76" height="76"><circle cx="38" cy="38" r="${r}" stroke="#ffffff18" stroke-width="7" fill="none"/><circle cx="38" cy="38" r="${r}" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - score / 100)}"/></svg><b>${Math.round(score)}</b></div>`;
+}
+function render() {
+  if (!last) return;
+  const blind = $('#blind').checked;
+  $('#meta').textContent = `${last.results.length} candidates`;
+  $('#results').innerHTML = last.results.slice(0, 20).map((c, i) => `
+  <article class="card" style="animation-delay:${i * 40}ms">${ring(c.score)}<div>
+    <div class="rank">#${i + 1}${c.gated ? '<span class="cap">capped: missing must-haves</span>' : ''}</div>
+    <h3>${blind ? 'Candidate ' + String.fromCharCode(65 + (i % 26)) : esc(c.name)}</h3>
+    <div class="bars">${Object.entries(c.breakdown).map(([k, v]) => `<div class="bar"><span>${k}</span><i><s style="width:${v * 100}%"></s></i><span>${Math.round(v * 100)}%</span></div>`).join('')}</div>
+    <div>${c.matched.map(s => `<span class="chip ok">&#10003; ${esc(s)}</span>`).join('')}${c.missing.map(s => `<span class="chip miss">${esc(s)}</span>`).join('')}${c.niceM.map(s => `<span class="chip nice">+ ${esc(s)}</span>`).join('')}</div>
+    <div class="why">${esc(c.expl)}<span class="src">template</span></div>
+    ${c.evidence.map(e => `<div class="ev"><b>${e.cite}</b>${e.section ? `<em>${esc(e.section)}</em> ` : ''}&ldquo;${esc(e.text.replace(/^[A-Za-z ]+: /, ''))}&rdquo;</div>`).join('')}
+  </div></article>`).join('') || '<div class="empty">No candidates yet.</div>';
+}
+function renderChips() {
+  $('#skillsBox').hidden = false;
+  $('#jdChips').innerHTML = must.map(s => `<span class="chip tog must" data-s="${esc(s)}" data-k="must">${esc(s)}</span>`).join('') + nice.map(s => `<span class="chip tog nice" data-s="${esc(s)}" data-k="nice">${esc(s)}</span>`).join('');
+}
+$('#jdChips').onclick = e => {
+  const s = e.target.dataset.s; if (!s) return;
+  if (e.target.dataset.k === 'must') { must = must.filter(x => x !== s); nice.push(s); } else { nice = nice.filter(x => x !== s); must.push(s); }
+  override = { must, nice }; run();
+};
+function run() {
+  if (!resumes.length) { $('#results').innerHTML = '<div class="empty">Load some resumes first.</div>'; return; }
+  if (!$('#jd').value.trim()) { $('#results').innerHTML = '<div class="empty">Paste or pick a job description first.</div>'; return; }
+  last = screen($('#jd').value, $('#mode').value); must = last.job.must; nice = last.job.nice; renderChips(); render();
+}
+$('#go').onclick = () => { override = null; run(); };
+$('#blind').onchange = render;
+$('#mode').onchange = () => last && run();
+refresh();
+</script>
+</body>
+</html>

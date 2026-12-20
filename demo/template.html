@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalentLens - Resume Screener (browser demo)</title>
+<meta name="claude:search" content="An interactive resume screening demo that runs entirely in the browser. Load sample resumes or paste your own, paste a job description, and get a ranked shortlist with score rings, matched and missing skill chips and evidence snippets. Dark gradient dashboard with three panels. Also known as an applicant tracking or candidate ranking tool.">
+<style>
+__CSS__
+.demo-note{margin:10px 28px 0;padding:10px 16px;border:1px solid #ffb45455;border-radius:12px;background:#ffb45412;color:#ffd9a0;font-size:13px}
+.demo-note a{color:#ffd9a0}
+.layout{grid-template-columns:300px 360px 1fr}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}}
+.paste{width:100%;height:80px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;resize:vertical}
+.drop{cursor:pointer}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">&#9678;</span><div><h1>TalentLens</h1><p>Evidence-first resume screening</p></div></div>
+  <div class="top-right"><label class="toggle"><input type="checkbox" id="blind"><span></span> Blind mode</label></div>
+</header>
+<div class="banner">&#129517; Decision support, not a decision-maker. Every score shows its evidence - a human makes the call.</div>
+<div class="demo-note">Browser demo: keyword retrievers only (TF-IDF, BM25, lexical hybrid). Everything runs in this page; nothing is uploaded. The full app adds dense embeddings, a vector DB, cross-encoder reranking and guardrailed LLM explanations - see the <a href="https://github.com/kushbajpai/rag-resume-screener" target="_blank" rel="noopener">GitHub repo</a>.</div>
+
+<main class="layout">
+  <section class="panel left">
+    <h2>1 &middot; Candidates <span class="count" id="count">0</span></h2>
+    <div class="drop" id="drop"><div class="drop-ico">&#8682;</div><b>Drop .txt resumes here</b><small>or click to choose files</small>
+      <input type="file" id="file" multiple accept=".txt,.md" hidden></div>
+    <div class="row"><button class="ghost" id="sample">&#10024; Load 30 sample resumes</button><button class="ghost danger" id="clear">Clear</button></div>
+    <textarea class="paste" id="paste" placeholder="...or paste one resume here, then click Add"></textarea>
+    <div class="row"><button class="ghost" id="addPaste">Add pasted resume</button></div>
+    <ul id="list" class="people"></ul>
+  </section>
+
+  <section class="panel mid">
+    <h2>2 &middot; Job description</h2>
+    <div class="row"><select id="jdPick"><option value="">Load a sample JD...</option></select><select id="mode"></select></div>
+    <textarea id="jd" placeholder="Paste a job description. Put must-haves under 'Requirements:' and extras under 'Nice to have:'"></textarea>
+    <button class="primary" id="go">Screen candidates &rarr;</button>
+    <div id="skillsBox" class="skills-box" hidden><small>Detected skills - click to toggle must-have / nice-to-have</small><div id="jdChips"></div></div>
+  </section>
+
+  <section class="panel right">
+    <h2>3 &middot; Ranked shortlist <span class="meta" id="meta"></span></h2>
+    <div id="results"><div class="empty">Results appear here.<br><small>Load samples, pick a JD, press Screen.</small></div></div>
+  </section>
+</main>
+
+<script>
+const TAXONOMY = __TAXONOMY__;
+const SAMPLES = __SAMPLES__;   // [{filename, text}]
+const JDS = __JDS__;           // {name: text}
+const W = { must: 0.45, nice: 0.15, sem: 0.40, gate: 0.5, cap: 40 };
+
+/* ---------- skills ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
+const PATS = Object.entries(TAXONOMY).map(([canon, syns]) => {
+  const forms = [...new Set([canon, ...syns])].sort((a, b) => b.length - a.length).map(reEsc).join('|');
+  return [canon, new RegExp(`(?<![A-Za-z0-9+#.])(?:${forms})(?![A-Za-z0-9+#])`, 'i')];
+});
+const extractSkills = t => PATS.filter(([, p]) => p.test(t)).map(([c]) => c);
+
+function parseJD(text) {
+  let section = 'must'; const must = [], nice = [];
+  const NICE = /nice[- ]to[- ]have|preferred|bonus|plus\b|good to have|desirable|a plus/i, MUST = /required|requirements|must|you have|qualifications|responsibilities/i;
+  for (const raw of text.split(/\r?\n/)) {
+    const l = raw.trim(); if (!l) continue;
+    const header = l.length < 60 && (l.endsWith(':') || l === l.toUpperCase() || l.startsWith('#'));
+    if (header) { if (NICE.test(l)) section = 'nice'; else if (MUST.test(l)) section = 'must'; }
+    const target = ((section === 'nice' || NICE.test(l)) && !header) ? nice : must;
+    for (const s of extractSkills(l)) if (!must.includes(s) && !nice.includes(s)) target.push(s);
+  }
+  return { must, nice };
+}
+
+/* ---------- ingest ---------- */
+function guessName(text, filename) {
+  for (const line of text.split(/\r?\n/)) {
+    const l = line.trim();
+    if (l && l.split(/\s+/).length <= 4 && !l.includes('@') && !/\d/.test(l)) return l;
+    if (l) break;
+  }
+  return filename.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' ');
+}
+function redact(text, name) {
+  let lines = text.split(/\r?\n/);
+  if (lines.length && lines[0].trim() === name) lines = lines.slice(1);
+  return lines.join('\n').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[email]').replace(/(?<!\d)\+?\d[\d\s().-]{8,}\d(?!\d)/g, '[phone]').replace(/https?:\/\/\S+|www\.\S+/gi, '[link]');
+}
+const HEADER = /^[A-Z][A-Z &\/]{2,30}$/;
+function chunkResume(id, text, strategy) {
+  if (strategy === 'whole') return [{ id: id + ':0', rid: id, text, section: '' }];
+  let section = 'HEADER', buf = [], out = [];
+  const title = s => s.charAt(0) + s.slice(1).toLowerCase();
+  const flush = () => {
+    const body = buf.join(' ').trim(); buf = [];
+    if (body.length < 15) return;
+    const words = body.split(/\s+/);
+    for (let i = 0; i < words.length; i += 120)
+      out.push({ id: id + ':' + out.length, rid: id, section: title(section), text: title(section) + ': ' + words.slice(i, i + 120).join(' ') });
+  };
+  for (const line of text.split(/\r?\n/)) {
+    const s = line.trim();
+    if (HEADER.test(s)) { flush(); section = s; }
+    else if (/^[-\u2022*]\s+/.test(s)) { flush(); buf.push(s.replace(/^[-\u2022*]\s+/, '')); flush(); }
+    else if (s) buf.push(s); else flush();
+  }
+  flush(); return out;
+}
+
+/* ---------- retrieval (ports of the Python implementations) ---------- */
+const STOP = new Set('a an the and or of to in for with on at by from is are was were be as it this that we you our your will can'.split(' '));
+const tokenize = t => (t.toLowerCase().match(/[a-z0-9+#.]+/g) || []).map(x => x.replace(/^\.+|\.+$/g, '')).filter(x => x && !STOP.has(x));
+
+function tfidfSearch(chunks, query) {
+  const docs = chunks.map(c => tokenize(c.text)), n = docs.length, df = new Map();
+  docs.forEach(d => new Set(d).forEach(t => df.set(t, (df.get(t) || 0) + 1)));
+  const idf = t => Math.log((1 + n) / (1 + df.get(t))) + 1;
+  const vec = toks => { const m = new Map(), L = Math.max(toks.length, 1);
+    toks.forEach(t => { if (df.has(t)) m.set(t, (m.get(t) || 0) + 1); });
+    let norm = 0; for (const [t, c] of m) { const v = (c / L) * idf(t); m.set(t, v); norm += v * v; }
+    norm = Math.sqrt(norm) || 1; for (const [t, v] of m) m.set(t, v / norm); return m; };
+  const q = vec(tokenize(query));
+  return chunks.map((c, i) => { const d = vec(docs[i]); let s = 0; for (const [t, v] of q) if (d.has(t)) s += v * d.get(t); return { id: c.id, rid: c.rid, score: s }; }).sort((a, b) => b.score - a.score);
+}
+function bm25Search(chunks, query, k1 = 1.5, b = 0.75) {
+  const docs = chunks.map(c => { const m = new Map(); tokenize(c.text).forEach(t => m.set(t, (m.get(t) || 0) + 1)); return m; });
+  const len = docs.map(d => [...d.values()].reduce((a, x) => a + x, 0)), avg = len.reduce((a, x) => a + x, 0) / Math.max(len.length, 1);
+  const df = new Map(); docs.forEach(d => d.forEach((_, t) => df.set(t, (df.get(t) || 0) + 1)));
+  const n = chunks.length, q = new Set(tokenize(query));
+  return chunks.map((c, i) => { let s = 0;
+    q.forEach(t => { const tf = docs[i].get(t); if (!tf) return; const f = df.get(t), idf = Math.log(1 + (n - f + 0.5) / (f + 0.5));
+      s += idf * tf * (k1 + 1) / (tf + k1 * (1 - b + b * len[i] / avg)); });
+    return { id: c.id, rid: c.rid, score: s }; }).sort((a, b) => b.score - a.score);
+}
+function rrf(lists, k = 60) {
+  const f = new Map(), owner = new Map();
+  lists.forEach(l => l.forEach((h, r) => { f.set(h.id, (f.get(h.id) || 0) + 1 / (k + r + 1)); owner.set(h.id, h.rid); }));
+  return [...f].map(([id, score]) => ({ id, rid: owner.get(id), score })).sort((a, b) => b.score - a.score);
+}
+const MODES = {
+  tfidf: { label: '1 - TF-IDF keyword baseline (whole resume)', chunking: 'whole', run: (c, q) => tfidfSearch(c, q) },
+  bm25: { label: '2 - BM25 + section chunks', chunking: 'section', run: (c, q) => bm25Search(c, q) },
+  hybrid: { label: '3 - Lexical hybrid: BM25 + TF-IDF (RRF)', chunking: 'section', run: (c, q) => rrf([bm25Search(c, q), tfidfSearch(c, q)]) },
+};
+
+/* ---------- pipeline ---------- */
+let resumes = [], last = null, must = [], nice = [], override = null;
+function addResume(filename, text) {
+  const name = guessName(text, filename);
+  resumes.push({ id: Math.random().toString(36).slice(2, 10), name, filename, text, skills: extractSkills(text) });
+}
+function rollup(hits) {
+  const per = new Map(); hits.forEach(h => { if (!per.has(h.rid)) per.set(h.rid, []); per.get(h.rid).push(h); });
+  const score = new Map(), ids = new Map();
+  per.forEach((hs, r) => { hs.sort((a, b) => b.score - a.score); const top = hs.slice(0, 3);
+    score.set(r, hs[0].score + 0.3 * top.reduce((a, x) => a + x.score, 0) / top.length); ids.set(r, hs.map(h => h.id)); });
+  return { score, ids };
+}
+const cover = (req, have) => req.length ? req.filter(s => have.has(s)).length / req.length : 1;
+function screen(jdText, mode) {
+  const job = parseJD(jdText); if (override) { job.must = override.must; job.nice = override.nice; }
+  const m = MODES[mode];
+  const chunks = resumes.flatMap(r => chunkResume(r.id, redact(r.text, r.name), m.chunking)), byId = Object.fromEntries(chunks.map(c => [c.id, c]));
+  const { score: best, ids } = rollup(m.run(chunks, jdText));
+  const vals = [...best.values()], lo = Math.min(...vals), hi = Math.max(...vals);
+  const results = resumes.map(r => {
+    const have = new Set(r.skills), sem = hi > lo ? ((best.get(r.id) ?? lo) - lo) / (hi - lo) : 1;
+    const mc = cover(job.must, have), nc = cover(job.nice, have), hasNice = job.nice.length > 0;
+    let wm = W.must, wn = W.nice, ws = W.sem; if (!hasNice) { const t = wm + ws; wm /= t; ws /= t; wn = 0; }
+    let score = 100 * (wm * mc + wn * nc + ws * sem); const gated = mc < W.gate; if (gated) score = Math.min(score, W.cap);
+    const matched = job.must.filter(s => have.has(s)), missing = job.must.filter(s => !have.has(s)), niceM = job.nice.filter(s => have.has(s));
+    let ev;
+    if (m.chunking === 'whole') {
+      const sk = [...matched, ...niceM];
+      ev = r.text.split(/\r?\n/).map(l => l.replace(/^[\s\-\u2022*]+/, '')).filter(l => l.length >= 25)
+        .map(l => ({ l, n: sk.filter(s => extractSkills(l).includes(s)).length })).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 3).map(x => ({ text: x.l, section: '' }));
+    } else {
+      ev = (ids.get(r.id) || []).map(i => byId[i]).filter(c => !['Summary', 'Education', 'Header'].includes(c.section) && c.text.length >= 60).slice(0, 3).map(c => ({ text: c.text, section: c.section }));
+    }
+    ev.forEach((e, i) => e.cite = 'c' + (i + 1));
+    const expl = `Covers ${matched.length}/${job.must.length} must-have skills.` + (missing.length ? ` Not evidenced: ${missing.join(', ')}.` : '') +
+      ` Text similarity to the JD is ${Math.round(sem * 100)}% of the best candidate.` + (gated ? ' Score capped: fewer than half of the must-haves were found.' : '');
+    return { id: r.id, name: r.name, score: Math.round(score * 10) / 10, gated, breakdown: { 'must have': mc, 'nice to have': nc, semantic: sem }, matched, missing, niceM, evidence: ev, expl };
+  }).sort((a, b) => b.score - a.score);
+  return { job, results };
+}
+
+/* ---------- UI ---------- */
+const $ = s => document.querySelector(s);
+function refresh() {
+  $('#count').textContent = resumes.length;
+  $('#list').innerHTML = resumes.map(r => `<li><span>${esc(r.name)}</span><span class="x" data-id="${r.id}">&#10005;</span></li>`).join('');
+}
+async function addFiles(files) { for (const f of files) addResume(f.name, await f.text()); refresh(); }
+const drop = $('#drop');
+drop.onclick = () => $('#file').click();
+$('#file').onchange = e => addFiles(e.target.files);
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+$('#sample').onclick = () => { if (!resumes.some(r => r.filename === SAMPLES[0].filename)) SAMPLES.forEach(s => addResume(s.filename, s.text)); refresh(); };
+$('#clear').onclick = () => { resumes = []; refresh(); };
+$('#addPaste').onclick = () => { const t = $('#paste').value.trim(); if (t) { addResume('pasted_resume.txt', t); $('#paste').value = ''; refresh(); } };
+$('#list').onclick = e => { if (e.target.dataset.id) { resumes = resumes.filter(r => r.id !== e.target.dataset.id); refresh(); } };
+
+$('#mode').innerHTML = Object.entries(MODES).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+$('#mode').value = 'bm25';
+$('#jdPick').innerHTML += Object.keys(JDS).map(k => `<option value="${k}">${k.replace(/_/g, ' ')}</option>`).join('');
+$('#jdPick').onchange = e => { if (e.target.value) { $('#jd').value = JDS[e.target.value]; override = null; } };
+
+function ring(score) {
+  const r = 32, c = 2 * Math.PI * r, col = score >= 70 ? 'var(--ok)' : score >= 45 ? 'var(--warn)' : 'var(--bad)';
+  return `<div class="ring"><svg width="76" height="76"><circle cx="38" cy="38" r="${r}" stroke="#ffffff18" stroke-width="7" fill="none"/><circle cx="38" cy="38" r="${r}" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - score / 100)}"/></svg><b>${Math.round(score)}</b></div>`;
+}
+function render() {
+  if (!last) return;
+  const blind = $('#blind').checked;
+  $('#meta').textContent = `${last.results.length} candidates`;
+  $('#results').innerHTML = last.results.slice(0, 20).map((c, i) => `
+  <article class="card" style="animation-delay:${i * 40}ms">${ring(c.score)}<div>
+    <div class="rank">#${i + 1}${c.gated ? '<span class="cap">capped: missing must-haves</span>' : ''}</div>
+    <h3>${blind ? 'Candidate ' + String.fromCharCode(65 + (i % 26)) : esc(c.name)}</h3>
+    <div class="bars">${Object.entries(c.breakdown).map(([k, v]) => `<div class="bar"><span>${k}</span><i><s style="width:${v * 100}%"></s></i><span>${Math.round(v * 100)}%</span></div>`).join('')}</div>
+    <div>${c.matched.map(s => `<span class="chip ok">&#10003; ${esc(s)}</span>`).join('')}${c.missing.map(s => `<span class="chip miss">${esc(s)}</span>`).join('')}${c.niceM.map(s => `<span class="chip nice">+ ${esc(s)}</span>`).join('')}</div>
+    <div class="why">${esc(c.expl)}<span class="src">template</span></div>
+    ${c.evidence.map(e => `<div class="ev"><b>${e.cite}</b>${e.section ? `<em>${esc(e.section)}</em> ` : ''}&ldquo;${esc(e.text.replace(/^[A-Za-z ]+: /, ''))}&rdquo;</div>`).join('')}
+  </div></article>`).join('') || '<div class="empty">No candidates yet.</div>';
+}
+function renderChips() {
+  $('#skillsBox').hidden = false;
+  $('#jdChips').innerHTML = must.map(s => `<span class="chip tog must" data-s="${esc(s)}" data-k="must">${esc(s)}</span>`).join('') + nice.map(s => `<span class="chip tog nice" data-s="${esc(s)}" data-k="nice">${esc(s)}</span>`).join('');
+}
+$('#jdChips').onclick = e => {
+  const s = e.target.dataset.s; if (!s) return;
+  if (e.target.dataset.k === 'must') { must = must.filter(x => x !== s); nice.push(s); } else { nice = nice.filter(x => x !== s); must.push(s); }
+  override = { must, nice }; run();
+};
+function run() {
+  if (!resumes.length) { $('#results').innerHTML = '<div class="empty">Load some resumes first.</div>'; return; }
+  if (!$('#jd').value.trim()) { $('#results').innerHTML = '<div class="empty">Paste or pick a job description first.</div>'; return; }
+  last = screen($('#jd').value, $('#mode').value); must = last.job.must; nice = last.job.nice; renderChips(); render();
+}
+$('#go').onclick = () => { override = null; run(); };
+$('#blind').onchange = render;
+$('#mode').onchange = () => last && run();
+refresh();
+</script>
+</body>
+</html>
