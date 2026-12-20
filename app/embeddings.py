@@ -11,10 +11,14 @@ import numpy as np
 MODEL = os.getenv("EMBED_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
 
 
-def _prefer_offline(model: str) -> None:
+def _is_cached(model: str) -> bool:
+    """True if the model is already in the local Hugging Face cache.
+
+    Cached models load with local_files_only=True (no network round-trip). This is decided per
+    model: setting HF_HUB_OFFLINE globally would also block a second model that isn't cached yet.
+    """
     cache = Path(os.getenv("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
-    if (cache / ("models--" + model.replace("/", "--"))).exists():
-        os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    return (cache / ("models--" + model.replace("/", "--"))).exists()
 
 
 class Embedder:
@@ -24,9 +28,8 @@ class Embedder:
     @property
     def model(self):
         if self._model is None:
-            _prefer_offline(self.model_name)
             from sentence_transformers import SentenceTransformer
-            self._model = SentenceTransformer(self.model_name)
+            self._model = SentenceTransformer(self.model_name, local_files_only=_is_cached(self.model_name))
         return self._model
 
     def embed(self, texts: list[str]) -> np.ndarray:

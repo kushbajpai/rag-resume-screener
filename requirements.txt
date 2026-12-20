@@ -8,6 +8,8 @@ python-docx
 # stage 2+
 sentence-transformers
 chromadb
+# optional LLM providers (OpenAI and Ollama both use the openai SDK)
+openai
 # dev
 pytest
 httpx
