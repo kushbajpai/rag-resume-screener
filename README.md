@@ -4,7 +4,7 @@
 > retrieval, embeddings, vector DB, chunking, hybrid search, reranking, grounded generation with guardrails,
 > evaluation, and responsible AI. Runs **fully offline** (no API key); optionally plug in OpenAI/Anthropic.
 
-<!-- TODO: add demo GIF here: docs/demo.gif -->
+![TalentLens demo: load sample resumes, pick a job description, and get a ranked shortlist where every score cites resume evidence](docs/demo.gif)
 
 ## Why it's interesting
 - **Measured, not vibes** - every architectural step is justified by an ablation on a labelled set.
