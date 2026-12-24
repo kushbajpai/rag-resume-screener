@@ -99,7 +99,7 @@ class Pipeline:
     @staticmethod
     def _evidence(r: Resume, skills: list[str], n: int = 3) -> list[Evidence]:
         scored = []
-        for line in r.text.splitlines():
+        for line in redact(r.text, r.name).splitlines():  # evidence can reach an LLM, so it's redacted too
             line = line.strip(" -•*\t")
             if len(line) < 25:
                 continue
