@@ -10,6 +10,8 @@ sentence-transformers
 chromadb
 # optional LLM providers (OpenAI and Ollama both use the openai SDK)
 openai
+# MCP server (run_mcp.py)
+mcp>=2,<3
 # dev
 pytest
 httpx

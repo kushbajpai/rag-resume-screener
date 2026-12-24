@@ -12,6 +12,7 @@
 - **Measured, not vibes** - every architectural step is justified by an ablation on a labelled set.
 - **Grounded** - explanations cite resume snippets `[c1]`; a guardrail rejects any uncited/unsupported LLM claim and falls back to a template.
 - **Responsible** - PII stripped before indexing, name-swap bias test, blind mode, decision-support framing.
+- **Usable from Claude** - an MCP server exposes the pipeline as tools, blind by default.
 - **Swappable** - `Retriever` and `LLMClient` protocols; one factory switches implementations.
 
 ## Architecture
@@ -59,6 +60,13 @@ python -m eval.run
 ```
 First start loads ML models in the background (the UI shows a "warming up" pill). Docker: `docker build -t talentlens . && docker run -p 8000:8000 talentlens`.
 Optional LLM explanations: `LLM_PROVIDER=ollama` (local, private: install Ollama, `ollama pull qwen2.5:7b`) or `openai|anthropic` with an API key. Guardrails reject uncited answers and fall back to the template.
+
+## Use it from Claude (MCP)
+`run_mcp.py` is an [MCP](https://modelcontextprotocol.io) server, so Claude and other AI apps can screen a resume folder and cite the evidence. Screening is blind by default (ids, not names), the model can't choose which files are read, and `check_summary` runs the model's own summary through the citation guardrails.
+```powershell
+claude mcp add --transport stdio talentlens -- python C:\path\to\rag-resume-screener\run_mcp.py
+```
+Then ask: *"Load the TalentLens samples and shortlist three people for an ML engineer who knows RAG and AWS."* Your own folder, Claude Desktop setup and design notes: [docs/mcp.md](docs/mcp.md).
 
 ## Learn along - one note per stage (git tags v0.1 ... v1.0)
 | Tag | Stage | Notes |
